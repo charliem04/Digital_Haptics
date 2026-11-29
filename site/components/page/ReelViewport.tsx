@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { perfFlags } from "@/lib/perf";
 
 /** How far a press has to move before it counts as a drag, not a tap. */
 const DRAG_PX = 6;
@@ -27,7 +28,10 @@ export function ReelViewport({ speed, children }: { speed: number; children: Rea
     const vp = viewport.current;
     const tr = track.current;
     if (!vp || !tr) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // ?perf&off=reel holds it still too, to measure what the drift costs.
+    const reduce =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !!perfFlags()?.off.has("reel");
     // Only real hover counts: on touch screens :hover sticks after a tap.
     const canHover = window.matchMedia("(hover: hover)").matches;
 

@@ -4,13 +4,14 @@
  *  `?perf`. Nothing else on the page changes without it.
  *
  *    ?perf                       the HUD: page fps, long tasks, liquid
- *    ?perf&off=liquid,motion,trim,glow,blur
+ *    ?perf&off=liquid,motion,trim,glow,blur,reel
  *                                switch layers off to see what each costs:
  *                                liquid  the WebGL hero (poster instead)
  *                                motion  embers, dividers, page transition
  *                                trim    the spinning case-card trims
  *                                glow    inner pages' fixed drifting glow
  *                                blur    every backdrop-filter
+ *                                reel    Home's drifting case reel
  *    ?perf&scale=0.2&blobs=6&dpr=1&px=3000000&fps=60&gov=off&tier=phone
  *                                try liquid settings without rebuilding
  *
@@ -18,7 +19,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 
-export const PERF_LAYERS = ["liquid", "motion", "trim", "glow", "blur"] as const;
+export const PERF_LAYERS = ["liquid", "motion", "trim", "glow", "blur", "reel"] as const;
 export type PerfLayer = (typeof PERF_LAYERS)[number];
 
 /** Per-visit overrides for the liquid renderer. Unset keeps the default. */

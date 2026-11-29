@@ -20,14 +20,21 @@ import { LIQUID_STATE_EVENT, LIQUID_STATS_EVENT, type LiquidStats } from "@/lib/
  * ════════════════════════════════════════════════════════════════════
  */
 
+const WARM_UP = "warm-up";
+
 const VARIANTS: { label: string; query: string }[] = [
+  // The first load after starting runs slow (the previous page's GPU
+  // work is still being torn down), so its result is dropped.
+  { label: WARM_UP, query: "" },
   { label: "as shipped", query: "" },
+  { label: "no card trims", query: "off=trim" },
+  { label: "no embers/dividers", query: "off=motion" },
+  { label: "no drifting glow", query: "off=glow" },
+  { label: "no reel drift", query: "off=reel" },
   { label: "no header blur", query: "off=blur" },
-  { label: "no motion extras", query: "off=motion,trim,glow" },
-  { label: "liquid only", query: "off=blur,motion,trim,glow" },
+  { label: "liquid only", query: "off=blur,motion,trim,glow,reel" },
   { label: "no liquid", query: "off=liquid" },
-  { label: "liquid at 1x", query: "dpr=1" },
-  { label: "everything off", query: "off=liquid,blur,motion,trim,glow" },
+  { label: "everything off", query: "off=liquid,blur,motion,trim,glow,reel" },
 ];
 
 const KEY = "perf-sweep";
@@ -149,10 +156,12 @@ function summarise(label: string, run: Awaited<ReturnType<typeof record>>): Row 
 }
 
 function report(saved: Saved): string {
-  const lines = saved.rows.map(
-    (r) =>
-      `${r.label.padEnd(18)} page ${String(r.fps).padStart(5)} fps  p95 ${String(r.p95).padStart(6)} ms  janky ${String(r.janky).padStart(3)}%  long ${r.longTasks}  liquid ${r.liquidFps ?? "-"} fps  gpu ${r.gpuMs ?? "-"} ms  canvas ${r.canvas}`
-  );
+  const lines = saved.rows
+    .filter((r) => r && !r.label.startsWith(WARM_UP))
+    .map(
+      (r) =>
+        `${r.label.padEnd(18)} page ${String(r.fps).padStart(5)} fps  p95 ${String(r.p95).padStart(6)} ms  janky ${String(r.janky).padStart(3)}%  long ${r.longTasks}  liquid ${r.liquidFps ?? "-"} fps  gpu ${r.gpuMs ?? "-"} ms  canvas ${r.canvas}`
+    );
   const device = Object.entries(saved.device)
     .map(([k, v]) => `${k}: ${v}`)
     .join("\n");
