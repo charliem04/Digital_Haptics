@@ -108,3 +108,36 @@ liquid GPU time was about double the others' (7–10.6 ms vs 3–6). Turning
 the header blur *off* cannot make the page slower. The likely cause is
 the first page's GPU work (its context and shaders) still being torn down
 during the second run. A future sweep should discard a warm-up run.
+
+## Final sweep: warm-up run, finer switches (2026-11-29)
+
+The sweep now discards a warm-up load and switches the motion extras one
+at a time, plus the home case reel's drift (`off=reel`).
+
+A first attempt ran every row at 29.5 fps, "everything off" included: an
+outside 30 fps cap (battery saver or Edge efficiency mode), not the site.
+Rerun plugged in with efficiency mode off, same laptop (Edge 158, Iris Xe,
+1699×935 at DPR 2.25):
+
+| Variant | Home fps / late | /services fps / late |
+|---|---|---|
+| **As shipped** | **59.6 / 1%** | **59.1 / 1%** |
+| No card trims | 60 / 0% | 59.4 / 1% |
+| No embers/dividers | 55.9 / 6% | 60 / 0% |
+| No drifting glow | 60 / 0% | 58.7 / 1% |
+| No reel drift | 60 / 0% | 59.5 / 1% |
+| No header blur | 60 / 0% | 52.5 / 13% |
+| Liquid only | 60 / 0% | 60 / 0% |
+| No liquid | 59.8 / 0% | 59.4 / 1% |
+| Everything off | 59.8 / 0% | 59.1 / 1% |
+
+Liquid GPU time 3–6 ms at 30 fps, canvas 2324×1291 (the 3M-pixel cap).
+
+- Both pages scroll at the display's 60 fps as shipped. No switch buys
+  anything measurable.
+- The two slow rows (Home "no embers", /services "no header blur") each
+  switch something *off*, appear on one page only, and the /services one
+  doubled its liquid GPU time: one-off throttling, not a cost.
+
+**Phase 2 is done on this laptop.** /services as shipped: 28.1 fps / 85%
+late before Phase 2, 59.1 fps / 1% now.
