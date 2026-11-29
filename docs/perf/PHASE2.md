@@ -76,4 +76,35 @@ on `/start` and the footer and chose to remove it. Flat surfaces the
 liquid doesn't reach are now clean. The `grain` perf switch and its sweep
 rows are gone with it.
 
-Results: pending the owner's next sweep.
+Results, same laptop and browser:
+
+| Variant | Page fps | Late frames |
+|---|---|---|
+| **As shipped** | **55.6** | **8%** |
+| No header blur | 43.5 | 37% (see below) |
+| No motion extras (embers, trims, glow) | 59.4 | 1% |
+| Liquid only | 59.6 | 1% |
+| No liquid | 59.5 | 1% |
+| Liquid at 1× | 57.4 | 4% |
+| Everything off | 59.6 | 0% |
+
+## Where Phase 2 ends
+
+Scrolling /services on the owner's laptop, as shipped:
+
+| | Page fps | Late frames |
+|---|---|---|
+| Before Phase 2 | 28.1 | 85% |
+| After glass and grain-mask changes | 49.6 | 20% |
+| After removing the overlay | **55.6** | **8%** |
+
+The rest of the gap to 60 is spread thin: no single switch is worth more
+than a few fps, and the motion extras (embers, card trims, glow) are the
+largest of those.
+
+**A sweep artifact, not a site cost:** in all three sweeps the second run
+was the slowest (42.8, 44.1, 43.5 fps), whatever it switched off, and its
+liquid GPU time was about double the others' (7–10.6 ms vs 3–6). Turning
+the header blur *off* cannot make the page slower. The likely cause is
+the first page's GPU work (its context and shaders) still being torn down
+during the second run. A future sweep should discard a warm-up run.
