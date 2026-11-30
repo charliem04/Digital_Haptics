@@ -27,14 +27,14 @@ const VARIANTS: { label: string; query: string }[] = [
   // work is still being torn down), so its result is dropped.
   { label: WARM_UP, query: "" },
   { label: "as shipped", query: "" },
-  { label: "no card trims", query: "off=trim" },
-  { label: "no embers/dividers", query: "off=motion" },
-  { label: "no drifting glow", query: "off=glow" },
-  { label: "no reel drift", query: "off=reel" },
-  { label: "no header blur", query: "off=blur" },
-  { label: "liquid only", query: "off=blur,motion,trim,glow,reel" },
+  { label: "no header motion", query: "off=nav" },
+  { label: "liquid 2.0M px", query: "px=2000000" },
+  { label: "liquid at 1x", query: "dpr=1" },
+  { label: "liquid 24 fps", query: "fps=24" },
+  { label: "1x + no hdr motion", query: "dpr=1&off=nav" },
+  { label: "no motion extras", query: "off=motion,trim,glow,reel" },
   { label: "no liquid", query: "off=liquid" },
-  { label: "everything off", query: "off=liquid,blur,motion,trim,glow,reel" },
+  { label: "everything off", query: "off=liquid,blur,motion,trim,glow,reel,nav" },
 ];
 
 const KEY = "perf-sweep";

@@ -332,6 +332,10 @@ html[data-perf-off~="glow"] .molten-art > span {
 html[data-perf-off~="motion"] .motion-divider * {
   animation: none !important;
 }
+html[data-perf-off~="nav"] .site-header,
+html[data-perf-off~="nav"] .site-header * {
+  transition: none !important;
+}
 html[data-perf-off~="blur"] *,
 html[data-perf-off~="blur"] *::backdrop {
   -webkit-backdrop-filter: none !important;
