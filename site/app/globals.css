@@ -142,7 +142,11 @@ a {
 
      top      open and transparent; the links sit in their own glass pill
      compact  scrolling down: a small glass capsule docked at the top edge
-     full     scrolling up: full size again, on one glass bar               */
+     full     scrolling up: full size again, on one glass bar
+
+   No backdrop blur (perf, docs/perf/PHASE2.md): blurring the moving page
+   under a bar that resizes on every scroll reversal dropped frames on
+   integrated GPUs. A denser tint keeps the text behind it out of view. */
 .site-header,
 .site-header-static {
   position: relative;
@@ -173,41 +177,36 @@ a {
     padding 560ms var(--header-ease),
     background-color 400ms ease,
     border-color 400ms ease,
-    box-shadow 400ms ease,
-    backdrop-filter 400ms ease;
+    box-shadow 400ms ease;
   --header-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .site-header-links {
   padding: 4px;
   border: 1px solid rgb(var(--text) / 0.12);
   border-radius: 9999px;
-  background-color: rgb(var(--room) / 0.55);
+  background-color: rgb(var(--room) / 0.8);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     0 12px 32px -12px rgb(0 0 0 / 0.6);
-  backdrop-filter: blur(24px) saturate(1.5);
   transition:
     background-color 400ms ease,
     border-color 400ms ease,
-    box-shadow 400ms ease,
-    backdrop-filter 400ms ease;
+    box-shadow 400ms ease;
 }
 
 .site-header:is([data-nav-state="compact"], [data-nav-state="full"]) .site-header-bar {
   margin-top: 10px;
   border-color: rgb(var(--text) / 0.12);
-  background-color: rgb(var(--room) / 0.62);
+  background-color: rgb(var(--room) / 0.85);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.1),
     0 12px 32px -12px rgb(0 0 0 / 0.6);
-  backdrop-filter: blur(24px) saturate(1.5);
 }
 /* Inside the glass bar the links lose their own pill. */
 .site-header:is([data-nav-state="compact"], [data-nav-state="full"]) .site-header-links {
   border-color: transparent;
   background-color: rgb(var(--room) / 0);
   box-shadow: none;
-  backdrop-filter: none;
 }
 /* Compact: tiny buttons. The logo folds to its amber dot, the links
    shrink to small type, and "Start a Project" folds to a round amber

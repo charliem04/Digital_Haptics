@@ -40,6 +40,9 @@ const VARIANTS: { label: string; query: string }[] = [
 const KEY = "perf-sweep";
 const SETTLE_MS = 6000;
 const RECORD_MS = 8000;
+// Reverse this often, so the header switches between its compact (down)
+// and full (up) states during the run, as it does when someone reads.
+const REVERSE_MS = 1200;
 
 type Row = {
   label: string;
@@ -70,7 +73,7 @@ function urlFor(step: number): string {
   return `${location.pathname}?${query}`;
 }
 
-/** Scroll the page up and down while timing frames. */
+/** Scroll the page down and back up while timing frames. */
 function record(): Promise<{
   intervals: number[];
   longTasks: number;
@@ -117,11 +120,19 @@ function record(): Promise<{
     const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     let dir = 1;
     let last = 0;
+    let turned = 0;
     const tick = (now: number) => {
       if (done) return;
       if (last) intervals.push(now - last);
       last = now;
+      if (!turned) turned = now;
       if (max > 0) {
+        // Down for a full stretch, up for half: the run still works its
+        // way down the page.
+        if (now - turned >= (dir > 0 ? REVERSE_MS : REVERSE_MS / 2)) {
+          dir = -dir;
+          turned = now;
+        }
         let y = scrollY + dir * 8;
         if (y >= max || y <= 0) {
           dir = -dir;
