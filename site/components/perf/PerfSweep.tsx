@@ -27,12 +27,14 @@ const VARIANTS: { label: string; query: string }[] = [
   // work is still being torn down), so its result is dropped.
   { label: WARM_UP, query: "" },
   { label: "as shipped", query: "" },
-  { label: "no header motion", query: "off=nav" },
-  { label: "liquid 2.0M px", query: "px=2000000" },
-  { label: "liquid at 1x", query: "dpr=1" },
+  // The ray-march draws into a scene of at most 520k pixels (engine.ts);
+  // a lower render scale shrinks it. At the 3M-pixel canvas:
+  { label: "scene 370k", query: "scale=0.35" },
+  { label: "scene 190k", query: "scale=0.25" },
+  { label: "8 blobs", query: "blobs=8" },
   { label: "liquid 24 fps", query: "fps=24" },
+  { label: "1x + scene 390k", query: "dpr=1&scale=0.5" },
   { label: "1x + no hdr motion", query: "dpr=1&off=nav" },
-  { label: "no motion extras", query: "off=motion,trim,glow,reel" },
   { label: "no liquid", query: "off=liquid" },
   { label: "everything off", query: "off=liquid,blur,motion,trim,glow,reel,nav" },
 ];
