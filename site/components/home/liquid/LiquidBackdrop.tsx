@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { RAMP } from "./params";
+import { RAMP, type LiquidRecolor } from "./params";
+import { previewPalette } from "@/lib/palettePreview";
 import { posterBackground } from "./poster";
 import { LIQUID_STATE_EVENT, perfFlags } from "@/lib/perf";
 
@@ -86,11 +87,21 @@ export function LiquidBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
   const [mainThread, setMainThread] = useState(false);
+  // DEV ONLY palette preview; always undefined in a build.
+  const [recolor, setRecolor] = useState<LiquidRecolor>();
+  const [previewRead, setPreviewRead] = useState(process.env.NODE_ENV !== "development");
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    const palette = previewPalette();
+    if (palette) setRecolor({ ramp: palette.ramp, look: palette.look });
+    setPreviewRead(true);
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
     const canvas = canvasRef.current;
-    if (!root || !canvas) return;
+    if (!root || !canvas || !previewRead) return;
     const reason = perfFlags()?.off.has("liquid") ? "off by ?perf" : posterReason();
     if (reason) {
       announce(`poster (${reason})`);
@@ -110,19 +121,25 @@ export function LiquidBackdrop() {
           : (await import("./runLiquid")).runLiquid;
         if (dead) return;
         const openings = Array.from(document.querySelectorAll("[data-liquid-opening]"));
-        const dispose = await run(canvas, root, openings, {
-          onReady: () => {
-            announce(`live (${useWorker ? "worker" : "main thread"})`);
-            setLive(true);
+        const dispose = await run(
+          canvas,
+          root,
+          openings,
+          {
+            onReady: () => {
+              announce(`live (${useWorker ? "worker" : "main thread"})`);
+              setLive(true);
+            },
+            onLost: () => {
+              announce("poster (context lost or worker failed)");
+              setLive(false);
+              // A failed worker gets one retry on the main thread, on a
+              // fresh canvas because the first now belongs to the worker.
+              if (useWorker) setMainThread(true);
+            },
           },
-          onLost: () => {
-            announce("poster (context lost or worker failed)");
-            setLive(false);
-            // A failed worker gets one retry on the main thread, on a
-            // fresh canvas because the first now belongs to the worker.
-            if (useWorker) setMainThread(true);
-          },
-        });
+          recolor
+        );
         if (dead) dispose();
         else stop = dispose;
       } catch {
@@ -150,7 +167,7 @@ export function LiquidBackdrop() {
       cancel();
       stop?.();
     };
-  }, [mainThread]);
+  }, [mainThread, previewRead, recolor]);
 
   return (
     <div
@@ -163,8 +180,8 @@ export function LiquidBackdrop() {
         "pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh] overflow-hidden [--lh:22%] [--lw:38%] [--lx:44%] [--ly:27%] lg:[--lh:36%] lg:[--lw:14%] lg:[--lx:81%] lg:[--ly:85%]"
       )}
       style={{
-        backgroundColor: RAMP[0].color,
-        backgroundImage: posterBackground(RAMP),
+        backgroundColor: (recolor?.ramp ?? RAMP)[0].color,
+        backgroundImage: posterBackground(recolor?.ramp ?? RAMP),
       }}
     >
       <canvas

@@ -140,9 +140,11 @@ a {
    80px tall in every state, so the page never shifts; only the bar
    inside it changes. The empty band around the bar lets clicks through.
 
-     top      open and transparent; the links sit in their own glass pill
+     full     at the top and scrolling up: one full-size glass bar
      compact  scrolling down: a small glass capsule docked at the top edge
-     full     scrolling up: full size again, on one glass bar
+   (The open "top" state, with the logo and CTA apart from the links, was
+   removed 2026-12-03. The base styles below are that old state; every
+   live header is "full" or "compact".)
 
    No backdrop blur (perf, docs/perf/PHASE2.md): blurring the moving page
    under a bar that resizes on every scroll reversal dropped frames on

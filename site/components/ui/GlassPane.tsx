@@ -204,7 +204,7 @@ export function GlassPane({
       <div
         aria-hidden
         className="absolute inset-0"
-        style={{ backgroundColor: `rgb(18 22 26 / ${TINT})` }}
+        style={{ backgroundColor: `rgb(var(--room) / ${TINT})` }}
       />
       <div className={cn("relative", innerClassName)}>{children}</div>
     </div>
