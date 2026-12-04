@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { bandProgress, stepFill } from "@/lib/scrollMotion";
+import { bandProgress, stepFill, wordOpacity } from "@/lib/scrollMotion";
 
 /** Desktop: the six steps sit in one row and light one after another. */
 const ROW_QUERY = "(min-width: 1024px)";
@@ -12,6 +12,7 @@ const ROW_QUERY = "(min-width: 1024px)";
  *
  *   data-scrub="steps"  an <ol> whose [data-step] items light in order
  *                        as it rises through the viewport
+ *   data-scrub="read"   a line whose .read-word spans brighten in order
  *
  * Each container it controls gets data-scrub-state="armed"; CSS dims
  * nothing that isn't armed, so the page reads fully without JavaScript
@@ -54,11 +55,25 @@ export function ScrollScrub() {
       });
     };
 
+    const paintRead = (p: HTMLElement, vh: number) => {
+      const words = p.querySelectorAll<HTMLElement>(".read-word");
+      const box = p.getBoundingClientRect();
+      const progress = bandProgress(box.top, box.height, vh, 0.88, 0.5);
+      words.forEach((word, i) => {
+        const next = wordOpacity(progress, i, words.length);
+        // Only write a real change: most frames move a word by nothing.
+        if (Math.abs((Number(word.style.opacity) || 1) - next) > 0.01) {
+          word.style.opacity = next.toFixed(3);
+        }
+      });
+    };
+
     const paint = () => {
       frame = 0;
       const vh = window.innerHeight;
       near.forEach((el) => {
         if (el.dataset.scrub === "steps") paintSteps(el, vh);
+        else if (el.dataset.scrub === "read") paintRead(el, vh);
       });
       if (near.size) frame = requestAnimationFrame(paint);
     };
@@ -78,6 +93,7 @@ export function ScrollScrub() {
     armed.forEach((el) => {
       el.dataset.scrubState = "armed";
       if (el.dataset.scrub === "steps") paintSteps(el, window.innerHeight);
+      else if (el.dataset.scrub === "read") paintRead(el, window.innerHeight);
       watch.observe(el);
     });
 
@@ -90,6 +106,9 @@ export function ScrollScrub() {
           li.style.removeProperty("--fill");
           delete li.dataset.lit;
         });
+        el.querySelectorAll<HTMLElement>(".read-word").forEach((word) =>
+          word.style.removeProperty("opacity")
+        );
       });
     };
   }, [pathname]);
