@@ -72,7 +72,7 @@ The AI voice receptionist and SMS auto-response are **not implemented yet**. Eve
 | `/services` | Services overview | Three services, each linking to its page |
 | `/services/web-design` | Web Design | |
 | `/services/local-seo` | Local SEO | |
-| `/services/care` | Care (draft until priced) | Hosting, domain, security and fixes after launch. Preview builds only until it has a price |
+| `/services/care` | Care | Hosting, domain, security and fixes after launch, from $50/mo |
 | `/services/automations` | Automations 🚩 FLAGGED | The future differentiator page. Scaffolded, 404 in deployed builds until `FEATURE_AUTOMATIONS` is on (§7) |
 | `/pricing` | Pricing | "Starting at" figures, no tiers (§5) |
 | `/start` | Start a Project | Single intake form + Cal.com booking + FAQ |
@@ -158,7 +158,7 @@ Guides and service area are no longer on Home; they live at `/blog/` and `/areas
 ### Services `/services` and sub-pages
 - Overview: service cards + "most clients combine both" note (**flag on:** three cards, "combine all three")
 - Each sub-page: what it is, what's included, who it's for, relevant case studies, FAQ, CTA
-- **Care** `/services/care/`: life after launch (hosting on Cloudflare, domain and DNS, certificate, backups, uptime, troubleshooting, small edits, monthly speed check). `draft: true` until priced: shown on preview builds only, absent from production (CONTENT_TODO).
+- **Care** `/services/care/`: life after launch (hosting on Cloudflare, domain and DNS, certificate, backups, uptime, troubleshooting, small edits, monthly speed check). From $50/mo (2026-12-03). A service marked `draft: true` shows on preview builds only.
 - **Automations 🚩 FLAGGED** (will be the heaviest page; scaffold fully now, off in deployed builds): the problem (slow lead response loses jobs), the modules (form capture, instant SMS to customer, owner alert, missed-call text-back, lead dashboard, escalation; AI voice receptionist marked "coming soon"), the **interactive demo** (§7), add-on positioning, CTA
 
 ### Pricing `/pricing`

@@ -82,8 +82,9 @@ export const services: (Service & { flag?: FlagName })[] = [
         a: "Not always. If your current site is sound, we work with it. If it is holding you back, we say so.",
       },
     ],
-    price: "Local SEO from $100/mo",
-    priceFrom: "$100",
+    // Charles, 2026-12-03: $50 a month.
+    price: "Local SEO from $50/mo",
+    priceFrom: "$50",
     priceUnit: "per month",
     system: "SEO",
   },
@@ -264,11 +265,11 @@ export const services: (Service & { flag?: FlagName })[] = [
         a: "Often, yes. We look at how it is built and hosted first, and tell you plainly whether it makes sense to look after it or move it.",
       },
     ],
-    price: "Care from [PRICE]/mo",
-    priceFrom: "[PRICE]",
+    // Charles, 2026-12-03: $50 a month.
+    price: "Care from $50/mo",
+    priceFrom: "$50",
     priceUnit: "per month",
     system: "care",
-    draft: true,
   },
 ];
 
