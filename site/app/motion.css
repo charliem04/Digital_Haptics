@@ -1005,3 +1005,27 @@ html[data-motion-page="ripple"] .motion-page[data-phase="reveal"] {
     clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%));
   }
 }
+
+/* ── Scroll scrub: the "Built with AI" path lights step by step ────────
+   ScrollScrub (components/motion/ScrollScrub.tsx) arms the list and
+   writes --fill (0–1) and data-lit on each step as it rises through the
+   viewport (spec 2026-12-04 §5.4). Nothing is dimmed unless armed, so
+   the path reads in full without JavaScript and under reduced motion.
+   The amber line sits over the existing top border: no box changes. */
+[data-scrub-state="armed"] [data-step] {
+  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-scrub-state="armed"] [data-step]:not([data-lit]) {
+  opacity: 0.38;
+}
+[data-scrub-state="armed"] [data-step]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: rgb(var(--amber));
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+}

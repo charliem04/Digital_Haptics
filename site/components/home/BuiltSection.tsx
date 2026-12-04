@@ -13,9 +13,13 @@ export const BUILT_INTRO =
 
 export function Pipeline() {
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-3">
+    <ol data-scrub="steps" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-3">
       {pipeline.map((p, i) => (
-        <li key={p.step} className="flex flex-col gap-2 border-t border-line pt-4">
+        <li
+          key={p.step}
+          data-step=""
+          className="relative flex flex-col gap-2 border-t border-line pt-4"
+        >
           <span className="font-body text-room-small font-medium text-amber">{pad2(i + 1)}</span>
           <span className="text-room-small text-muted">{p.who}</span>
           <h3 className="font-body text-room-step font-medium">{p.step}</h3>
