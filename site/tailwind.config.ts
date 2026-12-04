@@ -133,6 +133,8 @@ const config: Config = {
       transitionTimingFunction: {
         // Same curve as `ease.out` in lib/motion.ts; change both together.
         brand: "cubic-bezier(0.21, 0.65, 0.36, 1)",
+        // Same curve as `ease.expo` in lib/motion.ts: the scroll motion.
+        expo: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },

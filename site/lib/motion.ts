@@ -36,6 +36,13 @@ export const ease = {
    * Symmetric, for loops that run both ways: the flare glow pulse.
    */
   inOut: [0.65, 0, 0.35, 1] as const,
+  /**
+   * Expo-out, for the scroll motion (spec 2026-12-04): smooth scrolling,
+   * the Home intro, step lighting. Longer tail than `out`, so things
+   * glide in and settle slowly. Mirrored as `ease-expo` in
+   * tailwind.config.ts; change both together.
+   */
+  expo: [0.16, 1, 0.3, 1] as const,
 };
 
 /**
