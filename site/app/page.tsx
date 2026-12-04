@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/meta";
 import { contactLinks, ctaLink } from "@/lib/nav";
 import { isLive } from "@/lib/routes";
 import { cn } from "@/lib/cn";
-import { getCases, getCare, getCoreServices, getProofCards } from "@/lib/content";
+import { getCases, getPricedServices, getProofCards, getService } from "@/lib/content";
 import { ProofSection } from "@/components/home/ProofSection";
 import { ValueServices } from "@/components/home/ValueServices";
 import { BuiltSection } from "@/components/home/BuiltSection";
@@ -65,7 +65,7 @@ export default function Home() {
   // Every published case (Matt included), drifting in the reel.
   const work = getCases();
   const proof = getProofCards();
-  const services = getCoreServices();
+  const { oneTime, monthly } = getPricedServices();
   const automations = isLive("/services/automations/");
   const cta = ctaLink();
   const { phone } = contactLinks();
@@ -88,7 +88,7 @@ export default function Home() {
 
         {proof.length > 0 && <ProofSection cards={proof} />}
 
-        <ValueServices services={services} care={getCare()} />
+        <ValueServices oneTime={oneTime} monthly={monthly} included={getService("local-seo")} />
 
         {/* 🚩 Live systems teaser (PLAN §5 Home 4). Flag off: not rendered. */}
         {flags.automations && automations && (

@@ -49,6 +49,7 @@ export const services: (Service & { flag?: FlagName })[] = [
     price: "Websites from $1,000",
     priceFrom: "$1,000",
     priceUnit: "per project",
+    billing: "one-time",
     system: "Site",
   },
   {
@@ -79,13 +80,15 @@ export const services: (Service & { flag?: FlagName })[] = [
       },
       {
         q: "Do I need a new website for local SEO?",
-        a: "Not always. If your current site is sound, we work with it. If it is holding you back, we say so.",
+        a: "Local SEO comes with every website we build, and the ongoing work is part of Care. If you already have a site you like, ask on the first call: we tell you plainly whether taking it over or rebuilding makes more sense.",
       },
     ],
-    // Charles, 2026-12-03: $50 a month.
-    price: "Local SEO from $50/mo",
-    priceFrom: "$50",
-    priceUnit: "per month",
+    // Charles, 2026-12-04: free with every website; the ongoing work is
+    // part of Care. Not sold on its own, so it has no price group.
+    price: "Local SEO included with every website and Care",
+    priceFrom: "Included",
+    priceUnit: "with every website and Care",
+    includedWith: "Included with every website and Care",
     system: "SEO",
   },
   {
@@ -137,6 +140,7 @@ export const services: (Service & { flag?: FlagName })[] = [
     price: "Google Business Profile from $100/mo",
     priceFrom: "$100",
     priceUnit: "per month",
+    billing: "monthly",
     system: "Google Business Profile",
   },
   {
@@ -188,6 +192,7 @@ export const services: (Service & { flag?: FlagName })[] = [
     price: "Integration add-ons from $500",
     priceFrom: "$500",
     priceUnit: "per add-on, one-time",
+    billing: "one-time",
     pricingNote: "Booking, forms and Google reviews come with every website.",
     system: "Integrations",
   },
@@ -218,6 +223,7 @@ export const services: (Service & { flag?: FlagName })[] = [
     price: "Automations from $500/mo",
     priceFrom: "$500",
     priceUnit: "per month",
+    billing: "monthly",
     system: "SMS",
     flag: "automations",
   },
@@ -225,11 +231,11 @@ export const services: (Service & { flag?: FlagName })[] = [
     slug: "care",
     code: "ACT.06",
     name: "Care",
-    short: "Hosting, domain, security and fixes, handled.",
+    short: "Hosting, domain, security, fixes and local SEO, handled. Comes with every website.",
     problem: "Sites break, certificates expire and domains lapse when nobody is watching.",
-    outcome: "Hosting, domain, security and fixes handled for you.",
+    outcome: "Hosting, domain, security, fixes and local SEO handled for you.",
     result: "A site you never have to think about.",
-    lead: "Care is the work after launch: keeping your site online, secure and current, so the domain renews, the certificate stays valid, and when something breaks you have one person to call.",
+    lead: "Care is the work after launch, and it comes with every website: keeping your site online, secure, current and showing up in local search. The domain renews, the certificate stays valid, and when something breaks you have one person to call.",
     included: [
       "Hosting on Cloudflare",
       "Domain and DNS managed",
@@ -239,6 +245,9 @@ export const services: (Service & { flag?: FlagName })[] = [
       "Troubleshooting when something breaks",
       "Small content changes",
       "Monthly speed check",
+      "Google Business Profile kept current",
+      "Service-area pages for the towns you work in",
+      "A monthly report on calls, leads and where you show up",
     ],
     careIncludes: [
       "Hosting on Cloudflare",
@@ -249,6 +258,9 @@ export const services: (Service & { flag?: FlagName })[] = [
       "Troubleshooting when something breaks",
       "Small content changes",
       "Monthly speed check",
+      "Google Business Profile kept current",
+      "Service-area pages for the towns you work in",
+      "A monthly report on calls, leads and where you show up",
     ],
     forWho: [
       "Owners who would rather not deal with hosting, domains or renewals",
@@ -258,17 +270,21 @@ export const services: (Service & { flag?: FlagName })[] = [
     faq: [
       {
         q: "Do I need Care if you built my site?",
-        a: "No. You own the site and can host it anywhere. Care is for owners who want the hosting, renewals and fixes handled by the person who built it.",
+        a: "Yes. Care comes with every website I build, because a site needs hosting, renewals and fixes to keep working, and local SEO is part of it now. You still own the site, the domain and everything on it.",
       },
       {
         q: "Can you take over a site someone else built?",
         a: "Often, yes. We look at how it is built and hosted first, and tell you plainly whether it makes sense to look after it or move it.",
       },
     ],
-    // Charles, 2026-12-03: $50 a month.
-    price: "Care from $50/mo",
-    priceFrom: "$50",
+    // Charles, 2026-12-04: $100 a month, required with every website,
+    // and now includes the local SEO work.
+    price: "Care $100/mo, with every website",
+    priceFrom: "$100",
     priceUnit: "per month",
+    billing: "monthly",
+    fixedPrice: true,
+    requiredNote: "Required with every website",
     system: "care",
   },
 ];
