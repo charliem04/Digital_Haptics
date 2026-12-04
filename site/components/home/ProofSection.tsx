@@ -3,6 +3,7 @@ import { PagePane } from "@/components/page/PagePane";
 import { SectionHead } from "@/components/page/SectionHead";
 import { formatDate } from "@/components/page/PostCard";
 import { MoreLink } from "@/components/MoreLink";
+import { leadsPeriod, monthYear, searchPeriod } from "@/lib/proof";
 import { ScoreRing } from "./ScoreRing";
 
 /**
@@ -10,21 +11,16 @@ import { ScoreRing } from "./ScoreRing";
  * measured case, numbers from data/proof.json. Leads and search arrive
  * here only when the client agreed (lib/proof.ts decides that).
  */
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "2026-03" → "Mar 2026". */
-function monthYear(ym: string): string {
-  const [y, m] = ym.split("-").map(Number);
-  return y && m && m >= 1 && m <= 12 ? `${MONTHS[m - 1]} ${y}` : ym;
-}
-
 const count = (n: number) => n.toLocaleString("en-US");
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, value, period }: { label: string; value: string; period: string }) {
   return (
     <div className="flex flex-col gap-1">
       <dt className="text-room-small text-muted">{label}</dt>
-      <dd className="font-body text-room-card font-medium tabular-nums text-text">{value}</dd>
+      <dd className="flex flex-col gap-0.5">
+        <span className="font-body text-room-card font-medium tabular-nums text-text">{value}</span>
+        <span className="text-room-small text-muted">{period}</span>
+      </dd>
     </div>
   );
 }
@@ -53,9 +49,19 @@ function Card({ card }: { card: ProofCard }) {
       ) : (
         (card.leads || card.search) && (
           <dl className="grid grid-cols-2 gap-4 border-t border-line pt-4">
-            {card.leads && <Figure label="Leads from the site" value={count(card.leads.count)} />}
+            {card.leads && (
+              <Figure
+                label="Leads from the site"
+                value={count(card.leads.count)}
+                period={leadsPeriod(card.leads)}
+              />
+            )}
             {card.search && (
-              <Figure label="Google search clicks" value={count(card.search.clicks)} />
+              <Figure
+                label="Google search clicks"
+                value={count(card.search.clicks)}
+                period={searchPeriod(card.search)}
+              />
             )}
           </dl>
         )

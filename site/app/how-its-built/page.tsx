@@ -50,7 +50,7 @@ export default function HowItsBuiltPage() {
             id="checks"
             label="The checks"
             title="What each check catches"
-            lede="The first six run automatically on every change, and the change can't go live until all of them pass. The last one runs on the live site."
+            lede="The first six run automatically on every change. A change that fails any of the first five isn't merged; the design check flags issues for review. The last one runs on the live site."
           />
           <ol className="flex flex-col border-t border-line">
             {checks.map((c, i) => (

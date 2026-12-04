@@ -1,4 +1,10 @@
-import type { CaseStudy, ProofCard, ProofFile } from "../content/types";
+import type {
+  CaseStudy,
+  PageSpeedScores,
+  ProofCard,
+  ProofEntry,
+  ProofFile,
+} from "../content/types";
 
 /**
  * Client proof for Home (docs/superpowers/specs/2026-12-03-trust-sections-design.md §5.2).
@@ -10,11 +16,29 @@ import type { CaseStudy, ProofCard, ProofFile } from "../content/types";
  * - Proof for a slug with no published case is ignored.
  * - Leads and search show only with the client's `shareNumbers` consent,
  *   and never on a demo build.
+ * - proof.json is edited by hand, so a malformed block is dropped rather
+ *   than shown as "NaN" (spec §2 anti-goal: no number we can't back up).
  */
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+function validScores(p: PageSpeedScores | undefined): p is PageSpeedScores {
+  return (
+    !!p &&
+    typeof p.measured === "string" &&
+    [p.performance, p.accessibility, p.bestPractices, p.seo].every(num)
+  );
+}
+
+const validLeads = (l: ProofEntry["leads"]) =>
+  l && num(l.count) && typeof l.since === "string" && typeof l.asOf === "string" ? l : undefined;
+
+const validSearch = (s: ProofEntry["search"]) =>
+  s && num(s.clicks) && typeof s.from === "string" && typeof s.to === "string" ? s : undefined;
+
 export function selectProofCards(cases: CaseStudy[], proof: ProofFile): ProofCard[] {
   return cases.flatMap((c): ProofCard[] => {
     const entry = proof[c.slug];
-    if (!entry?.pagespeed) return [];
+    if (!validScores(entry?.pagespeed)) return [];
     const demo = c.demo === true;
     const share = entry.shareNumbers === true && !demo;
     return [
@@ -26,9 +50,27 @@ export function selectProofCards(cases: CaseStudy[], proof: ProofFile): ProofCar
         launched: entry.launched,
         demo,
         pagespeed: entry.pagespeed,
-        leads: share ? entry.leads : undefined,
-        search: share ? entry.search : undefined,
+        leads: share ? validLeads(entry.leads) : undefined,
+        search: share ? validSearch(entry.search) : undefined,
       },
     ];
   });
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-03" or "2026-03-01" → "Mar 2026"; anything else is returned as is. */
+export function monthYear(iso: string): string {
+  const [y, m] = iso.split("-").map(Number);
+  return y && m && m >= 1 && m <= 12 ? `${MONTHS[m - 1]} ${y}` : iso;
+}
+
+/** The window a lead count covers, e.g. "Mar 2026 to Dec 2026". */
+export function leadsPeriod(l: NonNullable<ProofEntry["leads"]>): string {
+  return `${monthYear(l.since)} to ${monthYear(l.asOf)}`;
+}
+
+/** The window the Search Console figures cover. */
+export function searchPeriod(s: NonNullable<ProofEntry["search"]>): string {
+  return `${monthYear(s.from)} to ${monthYear(s.to)}`;
 }

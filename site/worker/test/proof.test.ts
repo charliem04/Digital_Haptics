@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { selectProofCards } from "../../lib/proof.ts";
+import { leadsPeriod, monthYear, searchPeriod, selectProofCards } from "../../lib/proof.ts";
 import type { CaseStudy, ProofFile } from "../../content/types.ts";
 
 /* lib/proof.ts lives with the site, but like lib/intake-rules.ts it is
@@ -71,4 +71,33 @@ test("demo cases never carry numbers", () => {
   assert.equal(card.demo, true);
   assert.equal(card.leads, undefined);
   assert.equal(card.search, undefined);
+});
+
+test("drops a card whose scores are not all numbers", () => {
+  const broken = { ...scores, seo: undefined } as unknown as typeof scores;
+  assert.deepEqual(selectProofCards([kase("a")], { a: { pagespeed: broken } }), []);
+});
+
+test("drops numbers that are missing a count or clicks", () => {
+  const [card] = selectProofCards([kase("a")], {
+    a: {
+      pagespeed: scores,
+      shareNumbers: true,
+      leads: { since: "2026-03-01", asOf: "2026-12-01" },
+      search: { from: "2026-03-01", to: "2026-11-30" },
+    } as unknown as ProofFile[string],
+  });
+  assert.equal(card.leads, undefined);
+  assert.equal(card.search, undefined);
+});
+
+test("monthYear formats a month and leaves junk alone", () => {
+  assert.equal(monthYear("2026-03"), "Mar 2026");
+  assert.equal(monthYear("2026-03-01"), "Mar 2026");
+  assert.equal(monthYear("soon"), "soon");
+});
+
+test("every shown figure carries its period", () => {
+  assert.equal(leadsPeriod(numbers.leads), "Mar 2026 to Dec 2026");
+  assert.equal(searchPeriod(numbers.search), "Mar 2026 to Nov 2026");
 });

@@ -11,7 +11,11 @@
 export const pipeline: { who: string; step: string; body: string }[] = [
   { who: "You", step: "Request", body: "A change or a new page." },
   { who: "Claude Code", step: "Draft", body: "Writes the change on a tracked branch." },
-  { who: "GitHub Actions", step: "Automatic checks", body: "Every one must pass." },
+  {
+    who: "GitHub Actions",
+    step: "Automatic checks",
+    body: "A change with a failing check isn't merged.",
+  },
   { who: "Charles", step: "Review", body: "Reads the change and tests it on a real phone." },
   { who: "Cloudflare", step: "Preview", body: "You see it before it's live." },
   { who: "Cloudflare", step: "Live", body: "With one-step rollback." },
@@ -55,7 +59,7 @@ export const checks: { name: string; catches: string }[] = [
   {
     name: "Design and accessibility check",
     catches:
-      "Scans for design slips that hurt real visitors: missing keyboard focus outlines, low-contrast text, buttons with no pressed state.",
+      "Flags design slips that hurt real visitors for review: missing keyboard focus outlines, low-contrast text, buttons with no pressed state.",
   },
   {
     name: "PageSpeed after launch",
