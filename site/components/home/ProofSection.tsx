@@ -28,7 +28,7 @@ function Figure({ label, value, period }: { label: string; value: string; period
 function Card({ card }: { card: ProofCard }) {
   const { pagespeed: ps } = card;
   return (
-    <li className="flex flex-col gap-6 rounded-panel border border-line p-5 lg:p-6">
+    <li className="flex flex-col gap-6 rounded-panel border border-line bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
         <h3 className="font-body text-room-step font-medium">{card.client}</h3>
         <p className="text-room-small text-muted">
@@ -74,16 +74,33 @@ function Card({ card }: { card: ProofCard }) {
   );
 }
 
+/** The score promise beside the header (spec 2026-12-04 body polish §2). */
+function Guarantee() {
+  return (
+    <aside className="flex flex-col gap-2 rounded-panel border border-line bg-card p-5 lg:p-6">
+      <span className="text-room-small text-muted">Guarantee</span>
+      <p className="font-body text-room-step font-medium">90+ on every score. 100 on SEO.</p>
+      <p className="text-room-body text-muted">
+        Every site I build scores 90 or above in each PageSpeed Insights category on mobile, and 100
+        for SEO. If a score slips below that, I fix it free.
+      </p>
+    </aside>
+  );
+}
+
 export function ProofSection({ cards }: { cards: ProofCard[] }) {
   if (cards.length === 0) return null;
   return (
     <PagePane labelledBy="proof-numbers">
-      <SectionHead
-        id="proof-numbers"
-        label="Measured, not claimed"
-        title="Live client sites, real numbers"
-        lede="Speed scores from Google PageSpeed Insights, mobile. Leads counted from each site's own form since launch. Search figures from Google Search Console, shared with the client's permission."
-      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-end">
+        <SectionHead
+          id="proof-numbers"
+          label="Measured, not claimed"
+          title="Live client sites, real numbers"
+          lede="Speed scores from Google PageSpeed Insights, mobile. Leads counted from each site's own form since launch. Search figures from Google Search Console, shared with the client's permission."
+        />
+        <Guarantee />
+      </div>
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {cards.map((c) => (
           <Card key={c.slug} card={c} />

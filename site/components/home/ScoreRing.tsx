@@ -1,15 +1,59 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { BAND_COLOR, countAt, scoreBand } from "@/lib/score";
+
 /**
  * One PageSpeed category score as a ring filled to `value` out of 100,
  * the number in the middle and the category underneath. Screen readers
  * get the whole reading as one image label.
+ *
+ * When the ring scrolls into view the number counts up from 0 and the
+ * ring fills clockwise, stepping through PageSpeed's red, yellow and
+ * green bands as it goes (spec 2026-12-04 body polish §2). The server
+ * HTML holds the final reading, so without JS, or with reduced motion,
+ * the score shows as it is.
  */
 const R = 26;
 const C = 2 * Math.PI * R;
+const DURATION = 1000;
 
 export function ScoreRing({ label, value }: { label: string; value: number }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
+  const [n, setN] = useState(v);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    setN(0);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / DURATION);
+          setN(countAt(v, t));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+      setN(v);
+    };
+  }, [v]);
+
   return (
     <div
+      ref={ref}
       role="img"
       aria-label={`${label} ${v} out of 100`}
       className="flex flex-col items-center gap-2"
@@ -22,7 +66,7 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
             r={R}
             fill="none"
             strokeWidth="5"
-            className="stroke-current text-line"
+            className="stroke-current text-line/40"
           />
           <circle
             cx="32"
@@ -32,15 +76,15 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
             strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={C}
-            strokeDashoffset={C * (1 - v / 100)}
-            className="stroke-current text-amber"
+            strokeDashoffset={C * (1 - n / 100)}
+            style={{ stroke: BAND_COLOR[scoreBand(n)], opacity: n === 0 ? 0 : 1 }}
           />
         </svg>
         <span
           aria-hidden
           className="absolute inset-0 flex items-center justify-center font-body text-room-step font-medium tabular-nums text-text"
         >
-          {v}
+          {n}
         </span>
       </div>
       <span aria-hidden className="text-center text-room-small text-muted">
