@@ -39,7 +39,11 @@ import { budgets, smsConsent, timelines, trades } from "@/data/intake";
 import { about } from "@/data/about";
 import { cities, type City } from "@/data/cities";
 import { trades as tradePages, type Trade } from "@/data/trades";
+import proofJson from "@/data/proof.json";
+import { selectProofCards } from "@/lib/proof";
 import type {
+  ProofCard,
+  ProofFile,
   Act,
   CaseStudy,
   Faq,
@@ -193,6 +197,11 @@ export function getFeaturedCases(): CaseStudy[] {
   return getCases()
     .filter((c) => c.featured)
     .slice(0, 3);
+}
+
+/** Measured client sites for Home's proof section (lib/proof.ts). */
+export function getProofCards(): ProofCard[] {
+  return selectProofCards(getCases(), proofJson as ProofFile);
 }
 
 /** Cases that used a service, for its sub-page. */
