@@ -87,7 +87,12 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               ))}
             </ul>
             <div className="mt-auto">
-              <MoreLink href="/pricing/">Where pricing starts</MoreLink>
+              {/* Local SEO has no price of its own: point to Care, which carries it. */}
+              {s.includedWith ? (
+                <MoreLink href="/services/care/">What Care covers</MoreLink>
+              ) : (
+                <MoreLink href="/pricing/">Where pricing starts</MoreLink>
+              )}
             </div>
           </PagePane>
         </div>
