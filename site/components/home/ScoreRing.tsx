@@ -9,14 +9,14 @@ import { BAND_COLOR, countAt, scoreBand } from "@/lib/score";
  * get the whole reading as one image label.
  *
  * When the ring scrolls into view the number counts up from 0 and the
- * ring fills clockwise, stepping through PageSpeed's red, yellow and
+ * ring fills clockwise over 1.6s, stepping through PageSpeed's red, yellow and
  * green bands as it goes (spec 2026-12-04 body polish §2). The server
  * HTML holds the final reading, so without JS, or with reduced motion,
  * the score shows as it is.
  */
 const R = 26;
 const C = 2 * Math.PI * R;
-const DURATION = 1000;
+const DURATION = 1600;
 
 export function ScoreRing({ label, value }: { label: string; value: number }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
