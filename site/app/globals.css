@@ -93,6 +93,21 @@ body {
   }
 }
 
+/* Smooth scrolling (components/motion/SmoothScroll.tsx): Lenis's own
+   rules, copied from lenis/dist/lenis.css so no global CSS import is
+   needed. Lenis sets each frame with behavior "instant", so html's
+   scroll-behavior above still applies only to native # jumps. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 ::selection {
   background: rgb(var(--amber));
   color: rgb(var(--on-amber));
