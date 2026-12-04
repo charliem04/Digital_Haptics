@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { perfFlags } from "@/lib/perf";
-import { leanDeg, smoothVelocity } from "@/lib/scrollMotion";
 
 /** How far a press has to move before it counts as a drag, not a tap. */
 const DRAG_PX = 6;
@@ -10,8 +9,6 @@ const DRAG_PX = 6;
 const RESUME_MS = 1800;
 /** Fling: share of speed left after one second of gliding. */
 const FRICTION = 0.04;
-/** Share of the page's scroll speed that pushes the reel (spec 2026-12-04 §5.3). */
-const SCROLL_PUSH = 0.35;
 
 /**
  * The moving part of the case reel (CaseReel). Drifts the track left at
@@ -41,9 +38,6 @@ export function ReelViewport({ speed, children }: { speed: number; children: Rea
     let x = 0;
     let half = tr.scrollWidth / 2;
     let velocity = 0;
-    // The page's scroll speed in px/s, smoothed, and where it last was.
-    let scrollV = 0;
-    let lastScrollY = window.scrollY;
     let focused = false;
     let visible = false;
     let resumeAt = 0;
@@ -66,20 +60,12 @@ export function ReelViewport({ speed, children }: { speed: number; children: Rea
       if (x > 0) x -= half;
     };
     const paint = () => {
-      const lean = reduce ? 0 : leanDeg(scrollV);
-      tr.style.transform = `translate3d(${x}px, 0, 0)${lean ? ` skewX(${lean.toFixed(2)}deg)` : ""}`;
+      tr.style.transform = `translate3d(${x}px, 0, 0)`;
     };
 
     const tick = (now: number) => {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      // Scroll answers: scrolling down pushes the cards on, up runs them
-      // back. Hover still stops the base drift but not this: scrolling
-      // means the visitor is moving on.
-      const y = window.scrollY;
-      if (dt > 0) scrollV = smoothVelocity(scrollV, (y - lastScrollY) / dt, dt);
-      lastScrollY = y;
-      if (!reduce && !press && !focused) x -= scrollV * SCROLL_PUSH * dt;
       if (!press?.dragging) {
         if (Math.abs(velocity) > 4) {
           x += velocity * dt;
@@ -97,8 +83,6 @@ export function ReelViewport({ speed, children }: { speed: number; children: Rea
     const start = () => {
       if (!frame && visible) {
         last = 0;
-        lastScrollY = window.scrollY;
-        scrollV = 0;
         frame = requestAnimationFrame(tick);
       }
     };

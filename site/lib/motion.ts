@@ -6,9 +6,8 @@
  * reading as one system instead of thirty improvisations.
  *
  * PLAN §4.6 sets what may move: the entrances, glows and nudges in
- * VISUAL_GUIDE §7, plus (owner, 2026-12-04) smooth wheel scrolling, the
- * Home intro and the scroll-linked step lighting and read-out. No
- * pinning, no parallax on content. All of it stops under
+ * VISUAL_GUIDE §7, plus (owner, 2026-12-04) the Home intro. No
+ * scroll-jacking, no parallax on content. All of it stops under
  * prefers-reduced-motion (useStillness + app/globals.css).
  *
  * Every value below is a decision with a reason attached. If you change
@@ -37,10 +36,9 @@ export const ease = {
    */
   inOut: [0.65, 0, 0.35, 1] as const,
   /**
-   * Expo-out, for the scroll motion (spec 2026-12-04): smooth scrolling,
-   * the Home intro, step lighting. Longer tail than `out`, so things
-   * glide in and settle slowly. Mirrored as `ease-expo` in
-   * tailwind.config.ts; change both together.
+   * Expo-out, for the Home intro's flight onto the header logo (spec
+   * 2026-12-04). Longer tail than `out`, so the wordmark glides in and
+   * settles slowly. app/motion.css (INTRO) spells the same curve.
    */
   expo: [0.16, 1, 0.3, 1] as const,
 };

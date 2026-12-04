@@ -4,8 +4,8 @@ import { IntroHandoff } from "./IntroHandoff";
 /**
  * Decides, before the first paint, whether the intro plays. A literal
  * with nothing interpolated (see layout.tsx on dangerouslySetInnerHTML).
- * Mirrors shouldPlayIntro in lib/scrollMotion.ts; change both together.
- * "dh:scrollY" is SCROLL_KEY in components/motion/SmoothScroll.tsx.
+ * Mirrors shouldPlayIntro in lib/intro.ts; change both together.
+ * "dh:scrollY" is SCROLL_KEY in lib/intro.ts.
  */
 const DECIDE = `(function(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=location.hash;if(h&&h!=="#")return;var e=performance.getEntriesByType("navigation")[0];var n=e&&e.type||"navigate";if(n==="back_forward")return;var y=0;try{y=Number(sessionStorage.getItem("dh:scrollY"))||0}catch(_){}if(n==="reload"&&y>24)return;document.documentElement.dataset.intro="on"}catch(_){}})();`;
 

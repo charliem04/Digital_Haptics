@@ -77,8 +77,6 @@ export function MotionRuntime() {
         ? []
         : Array.from(el.querySelectorAll<HTMLElement>("h2, h3, p, dl, ul")).filter((t) => {
             const list = t.parentElement?.closest("dl, ul");
-            // Scroll-scrubbed lines (ScrollScrub) have their own entrance.
-            if (t.hasAttribute("data-scrub")) return false;
             return t.closest("[data-widget]") === el && !(list && el.contains(list));
           });
     const settleWidget = (el: HTMLElement) => {

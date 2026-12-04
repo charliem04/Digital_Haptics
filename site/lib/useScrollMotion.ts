@@ -4,10 +4,8 @@
  * Reduced-motion gate for every animated component.
  *
  * The scroll-linked hooks the template shipped (useScrollMotion,
- * useStepMode) went with pinning and parallax, which PLAN §4.6 still
- * rules out. The scroll motion it now allows lives in
- * components/motion/ (SmoothScroll, ScrollScrub) and lib/scrollMotion.ts.
- * What remains here is the one hook that matters on a static export.
+ * useStepMode) went with pinning and parallax, which PLAN §4.6 rules
+ * out. What remains is the one hook that matters on a static export.
  */
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";

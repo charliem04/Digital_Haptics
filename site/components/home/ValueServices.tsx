@@ -3,7 +3,6 @@ import type { Service } from "@/content/types";
 import { PagePane } from "@/components/page/PagePane";
 import { SectionHead } from "@/components/page/SectionHead";
 import { Arrow } from "@/components/ui/Arrow";
-import { ReadOut } from "@/components/motion/ReadOut";
 
 /**
  * Home's "What you pay for" (spec 2026-12-03 §5.3): each core service as
@@ -14,9 +13,7 @@ function Cell({ label, children }: { label: string; children: string }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-room-small text-muted">{label}</span>
-      <p data-scrub="read" className="text-room-body text-text">
-        <ReadOut text={children} />
-      </p>
+      <p className="text-room-body text-text">{children}</p>
     </div>
   );
 }

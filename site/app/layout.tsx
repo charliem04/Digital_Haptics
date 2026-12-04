@@ -5,8 +5,6 @@ import "./motion.css";
 import { site } from "@/site.config";
 import { motionConfig } from "@/motion.config";
 import { MotionRuntime } from "@/components/motion/MotionRuntime";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { ScrollScrub } from "@/components/motion/ScrollScrub";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { IS_PREVIEW } from "@/lib/preview";
 import { JsonLd } from "@/components/JsonLd";
@@ -135,9 +133,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Dev only: try the page transitions live. Never in a build. */}
         {DevTransitionPicker && <DevTransitionPicker />}
         {DevPalettePreview && <DevPalettePreview />}
-        <SmoothScroll />
         <MotionRuntime />
-        <ScrollScrub />
         {/* Perf branch: does nothing without ?perf in the URL (lib/perf.ts). */}
         <PerfProbe />
         <JsonLd />

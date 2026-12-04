@@ -1,6 +1,6 @@
 # Scroll motion and first-load intro
 
-Status: approved by the owner, 2026-12-04.
+Status: approved by the owner, 2026-12-04. **Amended the same day:** after trying it, the owner found the smooth scrolling and scroll effects stuttery and had them removed. Only the first-load intro (§5.2) ships; everything else here is historical.
 Demo (throwaway, not site code): `.superpowers/brainstorm/motion-demo/scroll-demo.html`, served by the `motion-demo` entry in `.claude/launch.json`.
 
 ## 1. Intent

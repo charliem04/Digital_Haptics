@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { ease } from "@/lib/motion";
+import { SCROLL_KEY } from "@/lib/intro";
 
 /** Matches app/motion.css (INTRO): when the line starts and how long it fills. */
 const LINE_START_MS = 550;
@@ -22,6 +23,19 @@ const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2,
  * the CSS timing clears the overlay anyway.
  */
 export function IntroHandoff() {
+  // Remember where Home was left, for the intro's reload rule.
+  useEffect(() => {
+    const save = () => {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
+      } catch {
+        // Storage blocked: a reload then counts as from the top.
+      }
+    };
+    window.addEventListener("pagehide", save);
+    return () => window.removeEventListener("pagehide", save);
+  }, []);
+
   useEffect(() => {
     const overlay = document.getElementById("intro");
     const mark = document.getElementById("intro-mark");
@@ -43,20 +57,14 @@ export function IntroHandoff() {
     // the way to another page.
     // Hold the page still until the wordmark lands: a scroll that skips
     // the intro would otherwise fold the header name it's flying to.
-    // Lenis mounts after this effect, so catch it on the next frame.
-    let held: { start(): void } | null = null;
-    const hold = requestAnimationFrame(() => {
-      const lenis = window.__lenis;
-      if (lenis && root.dataset.intro !== "out") {
-        lenis.stop();
-        held = lenis;
-      }
-    });
-    const release = () => {
-      cancelAnimationFrame(hold);
-      held?.start();
-      held = null;
+    const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End"]);
+    const block = (e: Event) => {
+      if (e instanceof KeyboardEvent && !SCROLL_KEYS.has(e.key)) return;
+      e.preventDefault();
     };
+    const guards = ["wheel", "touchmove", "keydown"] as const;
+    guards.forEach((e) => window.addEventListener(e, block, { passive: false }));
+    const release = () => guards.forEach((e) => window.removeEventListener(e, block));
 
     const done = () => {
       root.dataset.intro = "out";
