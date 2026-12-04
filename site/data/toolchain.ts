@@ -1,3 +1,5 @@
+import type { ToolLogoName } from "@/components/ui/ToolLogo";
+
 /**
  * ════════════════════════════════════════════════════════════════════
  *  HOW IT'S BUILT (spec 2026-12-03 §5.4): the path a change takes, the
@@ -21,12 +23,17 @@ export const pipeline: { who: string; step: string; body: string }[] = [
   { who: "Cloudflare", step: "Live", body: "With one-step rollback." },
 ];
 
-export const tools: { name: string; body: string }[] = [
-  { name: "Claude Code", body: "An AI coding agent that writes and edits the code." },
-  { name: "Next.js", body: "Pages built ahead of time, so they load fast." },
-  { name: "GitHub", body: "Every change recorded, reviewed and reversible." },
+export const tools: { name: string; logo: ToolLogoName; body: string }[] = [
+  {
+    name: "Claude Code",
+    logo: "claude",
+    body: "An AI coding agent that writes and edits the code.",
+  },
+  { name: "Next.js", logo: "nextjs", body: "Pages built ahead of time, so they load fast." },
+  { name: "GitHub", logo: "github", body: "Every change recorded, reviewed and reversible." },
   {
     name: "Cloudflare",
+    logo: "cloudflare",
     body: "Hosting on a global network, plus spam protection on forms.",
   },
 ];
