@@ -117,6 +117,7 @@ export const auxRoutes: RouteNode[] = [
       priority: 0.7,
     })
   ),
+  { href: "/how-its-built/", label: "How it's built", live: true, priority: 0.6 },
   { href: "/privacy/", label: "Privacy policy", live: true, noindex: true },
   // Phase 1 design system. Hidden: noindex, out of the sitemap, linked
   // from nowhere (PLAN §9).

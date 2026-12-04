@@ -5,18 +5,18 @@ import { flags } from "@/lib/flags";
 import { pageMetadata } from "@/lib/meta";
 import { contactLinks, ctaLink } from "@/lib/nav";
 import { citySlug, isLive } from "@/lib/routes";
-import { cn, pad2 } from "@/lib/cn";
+import { cn } from "@/lib/cn";
 import {
   getCombineNote,
   getCases,
   getPosts,
-  getProcessSteps,
   getCare,
   getCoreServices,
   getProofCards,
 } from "@/lib/content";
 import { ProofSection } from "@/components/home/ProofSection";
 import { ValueServices } from "@/components/home/ValueServices";
+import { BuiltSection } from "@/components/home/BuiltSection";
 import { Hero } from "@/components/home/Hero";
 import { GlassPane } from "@/components/ui/GlassPane";
 import { SectionHead } from "@/components/page/SectionHead";
@@ -78,7 +78,6 @@ export default function Home() {
   const work = getCases();
   const proof = getProofCards();
   const services = getCoreServices();
-  const steps = getProcessSteps();
   const posts = getPosts().slice(0, 3);
   const automations = isLive("/services/automations/");
   const cta = ctaLink();
@@ -103,25 +102,6 @@ export default function Home() {
 
         <ValueServices services={services} care={getCare()} />
 
-        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-          <Pane id="process" className="lg:col-span-12">
-            <SectionHead id="process" label="Process" title="How a project runs" />
-            <ol className="flex flex-col gap-6">
-              {steps.map((step, i) => (
-                <li key={step.name} className="flex gap-5">
-                  <span className="w-8 shrink-0 font-body text-room-step font-medium text-amber">
-                    {pad2(i + 1)}
-                  </span>
-                  <div className="flex flex-col gap-1">
-                    <h3 className="font-body text-room-step font-medium">{step.name}</h3>
-                    <span className="text-room-small text-muted">{step.body}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Pane>
-        </div>
-
         {/* 🚩 Live systems teaser (PLAN §5 Home 4). Flag off: not rendered. */}
         {flags.automations && automations && (
           <Pane id="live-systems">
@@ -136,6 +116,8 @@ export default function Home() {
             </div>
           </Pane>
         )}
+
+        <BuiltSection />
 
         <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
           {posts.length > 0 && (
