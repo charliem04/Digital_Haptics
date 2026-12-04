@@ -173,7 +173,6 @@ export type ProofCard = {
   trade: string;
   location: string;
   launched?: string;
-  demo: boolean;
   pagespeed: PageSpeedScores;
   leads?: ProofEntry["leads"];
   search?: ProofEntry["search"];

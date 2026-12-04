@@ -22,11 +22,18 @@ const scores = {
   seo: 100,
 };
 
-test("targets skips empty liveUrl and unpublished", () => {
+test("targets skips empty liveUrl, unpublished and demo builds", () => {
   const found = targets([
     { slug: "no-url", liveUrl: "", published: true, permission: true },
     { slug: "hidden", liveUrl: "https://hidden.example/", published: false, permission: true },
     { slug: "no-ok", liveUrl: "https://no-ok.example/", published: true, permission: false },
+    {
+      slug: "demo",
+      liveUrl: "https://demo.example/",
+      published: true,
+      permission: true,
+      demo: true,
+    },
     { slug: "live", liveUrl: "https://live.example/", published: true, permission: true },
   ]);
   assert.deepEqual(found, [{ slug: "live", url: "https://live.example/" }]);

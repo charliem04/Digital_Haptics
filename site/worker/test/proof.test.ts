@@ -64,13 +64,15 @@ test("shows numbers with consent", () => {
   assert.equal(card.search?.clicks, 1240);
 });
 
-test("demo cases never carry numbers", () => {
-  const [card] = selectProofCards([kase("a", { demo: true })], {
+test("demo cases get no card (owner, 2026-12-04)", () => {
+  const cards = selectProofCards([kase("a", { demo: true }), kase("b")], {
     a: { pagespeed: scores, shareNumbers: true, ...numbers },
+    b: { pagespeed: scores },
   });
-  assert.equal(card.demo, true);
-  assert.equal(card.leads, undefined);
-  assert.equal(card.search, undefined);
+  assert.deepEqual(
+    cards.map((c) => c.slug),
+    ["b"]
+  );
 });
 
 test("drops a card whose scores are not all numbers", () => {

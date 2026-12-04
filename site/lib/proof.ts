@@ -14,8 +14,9 @@ import type {
  *
  * - Only cases with a PageSpeed measurement get a card, in case order.
  * - Proof for a slug with no published case is ignored.
- * - Leads and search show only with the client's `shareNumbers` consent,
- *   and never on a demo build.
+ * - Demo builds get no card (owner, 2026-12-04): a demo site blocks
+ *   search engines, so its SEO score would read as weak work.
+ * - Leads and search show only with the client's `shareNumbers` consent.
  * - proof.json is edited by hand, so a malformed block is dropped rather
  *   than shown as "NaN" (spec §2 anti-goal: no number we can't back up).
  */
@@ -39,8 +40,8 @@ export function selectProofCards(cases: CaseStudy[], proof: ProofFile): ProofCar
   return cases.flatMap((c): ProofCard[] => {
     const entry = proof[c.slug];
     if (!validScores(entry?.pagespeed)) return [];
-    const demo = c.demo === true;
-    const share = entry.shareNumbers === true && !demo;
+    if (c.demo === true) return [];
+    const share = entry.shareNumbers === true;
     return [
       {
         slug: c.slug,
@@ -48,7 +49,6 @@ export function selectProofCards(cases: CaseStudy[], proof: ProofFile): ProofCar
         trade: c.trade,
         location: c.location,
         launched: entry.launched,
-        demo,
         pagespeed: entry.pagespeed,
         leads: share ? validLeads(entry.leads) : undefined,
         search: share ? validSearch(entry.search) : undefined,

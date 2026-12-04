@@ -6,7 +6,7 @@
 /** Cases worth measuring: published with permission, and a live link. */
 export function targets(cases) {
   return cases
-    .filter((c) => c.published === true && c.permission === true && c.liveUrl)
+    .filter((c) => c.published === true && c.permission === true && c.demo !== true && c.liveUrl)
     .map((c) => ({ slug: c.slug, url: c.liveUrl }));
 }
 

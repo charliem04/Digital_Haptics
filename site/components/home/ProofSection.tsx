@@ -44,27 +44,23 @@ function Card({ card }: { card: ProofCard }) {
         <ScoreRing label="Best practices" value={ps.bestPractices} />
         <ScoreRing label="SEO" value={ps.seo} />
       </div>
-      {card.demo ? (
-        <p className="text-room-small text-text">Demo build, not live</p>
-      ) : (
-        (card.leads || card.search) && (
-          <dl className="grid grid-cols-2 gap-4 border-t border-line pt-4">
-            {card.leads && (
-              <Figure
-                label="Leads from the site"
-                value={count(card.leads.count)}
-                period={leadsPeriod(card.leads)}
-              />
-            )}
-            {card.search && (
-              <Figure
-                label="Google search clicks"
-                value={count(card.search.clicks)}
-                period={searchPeriod(card.search)}
-              />
-            )}
-          </dl>
-        )
+      {(card.leads || card.search) && (
+        <dl className="grid grid-cols-2 gap-4 border-t border-line pt-4">
+          {card.leads && (
+            <Figure
+              label="Leads from the site"
+              value={count(card.leads.count)}
+              period={leadsPeriod(card.leads)}
+            />
+          )}
+          {card.search && (
+            <Figure
+              label="Google search clicks"
+              value={count(card.search.clicks)}
+              period={searchPeriod(card.search)}
+            />
+          )}
+        </dl>
       )}
       <div className="mt-auto flex flex-col gap-2">
         <p className="text-room-small text-muted">
