@@ -376,7 +376,7 @@ function LayoutC({ reel, services, steps, cities }: Content) {
       <LabHeader solid />
       {/* overflow: clip, not hidden, so the column can stay sticky. */}
       <div className="relative z-10 [overflow:clip] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="p-5 lg:sticky lg:top-20 lg:h-[calc(100svh-80px)] lg:p-8 lg:pr-0">
+        <div className="p-5 lg:sticky lg:top-20 lg:h-[calc(100svh-80px)] lg:py-8 lg:pl-8">
           <Window className="h-[38svh] lg:h-full" />
         </div>
         <div className="relative z-10 flex min-w-0 flex-col">

@@ -13,7 +13,6 @@ const KEY = "dh-palette-preview";
 
 export function previewPalette(): Palette | null {
   if (process.env.NODE_ENV !== "development" || typeof window === "undefined") return null;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { PALETTES } =
     require("@/app/lab/looks/palettes") as typeof import("@/app/lab/looks/palettes");
   const asked = new URLSearchParams(window.location.search).get("palette");

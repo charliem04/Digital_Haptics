@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { RAMP, type LiquidRecolor } from "./params";
 import { previewPalette } from "@/lib/palettePreview";
+import { IS_DEV } from "@/lib/dev";
 import { posterBackground } from "./poster";
 import { LIQUID_STATE_EVENT, perfFlags } from "@/lib/perf";
 
@@ -89,10 +90,10 @@ export function LiquidBackdrop() {
   const [mainThread, setMainThread] = useState(false);
   // DEV ONLY palette preview; always undefined in a build.
   const [recolor, setRecolor] = useState<LiquidRecolor>();
-  const [previewRead, setPreviewRead] = useState(process.env.NODE_ENV !== "development");
+  const [previewRead, setPreviewRead] = useState(!IS_DEV);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
+    if (!IS_DEV) return;
     const palette = previewPalette();
     if (palette) setRecolor({ ramp: palette.ramp, look: palette.look });
     setPreviewRead(true);
