@@ -185,7 +185,7 @@ Every interactive element has a visible focus state: a **3px `text` outline with
 | Chip | 1px `line` border, pill, 15px | `raised` fill if a link | 1px down | n/a | Static city chips do not react |
 | Service card | `surface`, 28px radius | Link underline | n/a | n/a | Name, short line, link. Prices stay on Pricing, as they do today |
 | Case card | Clear with a hairline outline and squircle corners; screenshot edge to edge on top, then fixed rows so cards line up: trade · town (one line), client name (a two-line slot), and the result in amber with the round arrow pinned to the bottom above a hairline | Outline brightens, screenshot zooms 3% | n/a | n/a |
-| Header | Transparent, 80px; logo with round amber mark; links in a glass pill (`room` at 55%, blur, 12% `text` outline) | Link lights as a `text` 10% pill; current page 14% | n/a | n/a | Mobile: logo and round menu button |
+| Header | Transparent, 80px; logo with round amber mark; links in a glass pill (`room` at 80%, no blur since perf Phase 2, 12% `text` outline); scrolled, one bar at `room` 85% | Link lights as a `text` 10% pill; current page 14% | n/a | n/a | Mobile: logo and round menu button |
 | Mobile menu | Keeps native `<dialog>`, `surface`, 22px links, 52px rows | n/a | n/a | n/a | Keyboard behaviour unchanged |
 | Sticky CTA | Full-width `amber`, 56px, phone only | n/a | n/a | n/a | Hidden on `/start` and while the hero's button is visible |
 | Footer | `surface`, five columns collapsing to one | Link turns `amber` | n/a | n/a | All links unchanged |

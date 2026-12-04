@@ -141,3 +141,20 @@ Liquid GPU time 3–6 ms at 30 fps, canvas 2324×1291 (the 3M-pixel cap).
 
 **Phase 2 is done on this laptop.** /services as shipped: 28.1 fps / 85%
 late before Phase 2, 59.1 fps / 1% now.
+
+## Change 4: no header blur (owner's pick, 2026-11-29)
+
+On the preview the owner still saw stutter when the header animated,
+scrolling up and down. The header resizes (compact on the way down, full
+on the way up) and was blurring the moving page under it, with the blur
+itself on a 400 ms transition. The sweep missed it: at 8 px a frame it
+never reached the bottom of a long page in 8 s, so it only scrolled down
+and the header never went back to full.
+
+- The header bar and its links pill have no backdrop blur and no blur
+  transition. Their tint goes up to keep text behind them out of view:
+  links pill `room` 55% → 80%, scrolled bar 62% → 85%.
+- The sweep now reverses direction while recording (1.2 s down, 0.6 s
+  up), so each run exercises the header's state changes.
+- Still blurred: the open mobile menu sheet and its backdrop, and the
+  veil page transition. Each shows only briefly, over a still page.

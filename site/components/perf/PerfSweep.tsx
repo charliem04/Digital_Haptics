@@ -27,19 +27,24 @@ const VARIANTS: { label: string; query: string }[] = [
   // work is still being torn down), so its result is dropped.
   { label: WARM_UP, query: "" },
   { label: "as shipped", query: "" },
-  { label: "no card trims", query: "off=trim" },
-  { label: "no embers/dividers", query: "off=motion" },
-  { label: "no drifting glow", query: "off=glow" },
-  { label: "no reel drift", query: "off=reel" },
-  { label: "no header blur", query: "off=blur" },
-  { label: "liquid only", query: "off=blur,motion,trim,glow,reel" },
+  // The ray-march draws into a scene of at most 520k pixels (engine.ts);
+  // a lower render scale shrinks it. At the 3M-pixel canvas:
+  { label: "scene 370k", query: "scale=0.35" },
+  { label: "scene 190k", query: "scale=0.25" },
+  { label: "8 blobs", query: "blobs=8" },
+  { label: "liquid 24 fps", query: "fps=24" },
+  { label: "1x + scene 390k", query: "dpr=1&scale=0.5" },
+  { label: "1x + no hdr motion", query: "dpr=1&off=nav" },
   { label: "no liquid", query: "off=liquid" },
-  { label: "everything off", query: "off=liquid,blur,motion,trim,glow,reel" },
+  { label: "everything off", query: "off=liquid,blur,motion,trim,glow,reel,nav" },
 ];
 
 const KEY = "perf-sweep";
 const SETTLE_MS = 6000;
 const RECORD_MS = 8000;
+// Reverse this often, so the header switches between its compact (down)
+// and full (up) states during the run, as it does when someone reads.
+const REVERSE_MS = 1200;
 
 type Row = {
   label: string;
@@ -70,7 +75,7 @@ function urlFor(step: number): string {
   return `${location.pathname}?${query}`;
 }
 
-/** Scroll the page up and down while timing frames. */
+/** Scroll the page down and back up while timing frames. */
 function record(): Promise<{
   intervals: number[];
   longTasks: number;
@@ -117,11 +122,19 @@ function record(): Promise<{
     const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     let dir = 1;
     let last = 0;
+    let turned = 0;
     const tick = (now: number) => {
       if (done) return;
       if (last) intervals.push(now - last);
       last = now;
+      if (!turned) turned = now;
       if (max > 0) {
+        // Down for a full stretch, up for half: the run still works its
+        // way down the page.
+        if (now - turned >= (dir > 0 ? REVERSE_MS : REVERSE_MS / 2)) {
+          dir = -dir;
+          turned = now;
+        }
         let y = scrollY + dir * 8;
         if (y >= max || y <= 0) {
           dir = -dir;
