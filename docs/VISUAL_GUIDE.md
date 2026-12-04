@@ -190,6 +190,9 @@ Every interactive element has a visible focus state: a **3px `text` outline with
 | Sticky CTA | Full-width `amber`, 56px, phone only | n/a | n/a | n/a | Hidden on `/start` and while the hero's button is visible |
 | Footer | `surface`, five columns collapsing to one | Link turns `amber` | n/a | n/a | All links unchanged |
 | FAQ | Native `<details>`, `line` rows, 56px summary | Underline | n/a | n/a | JSON-LD unchanged |
+| Score ring | 64px SVG ring: `line` track, `amber` arc filled to the score, number in `text` at the centre, category in `muted` below | n/a | n/a | n/a | `role="img"`, label "Speed 98 out of 100". Four per proof card, 2×2 below 420px |
+| Value row | Hairline rows: name and amber "From" price, then The problem / What you get / Result, four columns on `lg` | Arrow nudges | Arrow 4px down | n/a | Whole row links to the service |
+| Care band | Solid `room` panel inside the services pane, `line` border, panel radius; inclusions in two columns with amber dots | Arrow nudges | Arrow 4px down | n/a | Only when Care is offered (draft until priced) |
 | Lead-flow panel 🚩 | `raised` panel, plain rows, last row `amber` | n/a | n/a | n/a | Restyled, flag stays off |
 
 ## 9. Page map

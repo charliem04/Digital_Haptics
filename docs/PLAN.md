@@ -72,6 +72,7 @@ The AI voice receptionist and SMS auto-response are **not implemented yet**. Eve
 | `/services` | Services overview | Three services, each linking to its page |
 | `/services/web-design` | Web Design | |
 | `/services/local-seo` | Local SEO | |
+| `/services/care` | Care (draft until priced) | Hosting, domain, security and fixes after launch. Preview builds only until it has a price |
 | `/services/automations` | Automations 🚩 FLAGGED | The future differentiator page. Scaffolded, 404 in deployed builds until `FEATURE_AUTOMATIONS` is on (§7) |
 | `/pricing` | Pricing | "Starting at" figures, no tiers (§5) |
 | `/start` | Start a Project | Single intake form + Cal.com booking + FAQ |
@@ -83,13 +84,14 @@ The AI voice receptionist and SMS auto-response are **not implemented yet**. Eve
 | `/about` | About |
 | `/blog`, `/blog/[slug]` | Blog index + post template |
 | `/areas/[city]` | City location pages (Lafayette, Broussard, Youngsville, Scott, Carencro, New Iberia, Breaux Bridge; confirm list) |
+| `/how-its-built` | How every site is built and checked: the path, the tools, each check, rollback, form data |
 | `/privacy`, `/terms` | Legal |
 | `/start/thanks` | Thank-you page (post-submit) |
 | `404` | Custom not-found page |
 
 ### Navigation
 - **Header:** `Work · Services · Pricing · About` + primary button **Start a Project ↘**
-- **Footer:** all core pages, Blog, service-area city links, phone, email, legal links, copyright
+- **Footer:** all core pages, Blog, How it's built, service-area city links, phone, email, legal links, copyright
 - There is only one intake path (`/start`). No separate contact page. Every CTA on the site points to `/start`.
 
 ---
@@ -133,12 +135,14 @@ Specs and all interactive states are in VISUAL_GUIDE §8. The lead-flow panel st
 1. **Hero:** section label, display headline "Websites that book the job.", Primary "Start a Project ↘" + Ghost "See the Work", live liquid hero
    - **Flag off:** section label `( 01 ) — WEB DESIGN · LOCAL SEO — ACADIANA, LA`; subline "Design and local SEO for trades businesses. Built to load fast, rank locally and turn visitors into calls."; no lead-flow panel
    - **Flag on:** label adds `· AUTOMATIONS`; subline "Design, local SEO and lead automations for trades businesses. Built to load fast, rank locally and follow up with every lead automatically."; lead-flow panel appears in the hero copy column
-2. **Proof strip:** 2–3 featured case cards linking to `/work/[slug]`
-3. **Services:** blocks with boxed ACT labels, each linking to its service page. **Flag off:** two blocks (Design / Local SEO). **Flag on:** adds Automations.
-4. **Live systems teaser 🚩 FLAGGED:** short explanation that this site runs the same lead system clients get, linking to `/services/automations`. **Flag off:** section not rendered.
-5. **Process strip:** 3–4 steps (Call → Build → Launch → Grow)
-6. **Service area:** short local statement + city links
+2. **Recent work:** every published case drifting in the case reel, linking to `/work/[slug]`
+3. **Live client sites, real numbers:** one card per published case with a measurement in `site/data/proof.json`: four PageSpeed rings (mobile), dated, plus leads and Search Console clicks only with that client's `shareNumbers: true`. Refreshed with `npm run proof` (docs/SETUP.md). Hidden when no case is measured. (Spec: `docs/superpowers/specs/2026-12-03-trust-sections-design.md`)
+4. **What you pay for, and what it does:** one row per service: price, the problem, what you get, the result. Then the **Care** band (hosting, domain, security, fixes) when Care is offered.
+5. **Live systems teaser 🚩 FLAGGED:** short explanation that this site runs the same lead system clients get, linking to `/services/automations`. **Flag off:** section not rendered.
+6. **Built with AI, checked like engineering:** the six-step path a change takes (Claude Code → GitHub Actions → owner review → Cloudflare preview → live), the four tools named, the checks, linking to `/how-its-built/`
 7. **Final CTA band**
+
+Guides and service area are no longer on Home; they live at `/blog/` and `/areas/[city]/`, linked from the footer.
 
 ### Work `/work` and `/work/[slug]`
 - Index: grid of case cards, filterable by trade via chips (optional)
@@ -154,6 +158,7 @@ Specs and all interactive states are in VISUAL_GUIDE §8. The lead-flow panel st
 ### Services `/services` and sub-pages
 - Overview: service cards + "most clients combine both" note (**flag on:** three cards, "combine all three")
 - Each sub-page: what it is, what's included, who it's for, relevant case studies, FAQ, CTA
+- **Care** `/services/care/`: life after launch (hosting on Cloudflare, domain and DNS, certificate, backups, uptime, troubleshooting, small edits, monthly speed check). `draft: true` until priced: shown on preview builds only, absent from production (CONTENT_TODO).
 - **Automations 🚩 FLAGGED** (will be the heaviest page; scaffold fully now, off in deployed builds): the problem (slow lead response loses jobs), the modules (form capture, instant SMS to customer, owner alert, missed-call text-back, lead dashboard, escalation; AI voice receptionist marked "coming soon"), the **interactive demo** (§7), add-on positioning, CTA
 
 ### Pricing `/pricing`
