@@ -6,7 +6,15 @@ import { pageMetadata } from "@/lib/meta";
 import { contactLinks, ctaLink } from "@/lib/nav";
 import { citySlug, isLive } from "@/lib/routes";
 import { cn, pad2 } from "@/lib/cn";
-import { getCombineNote, getCases, getPosts, getProcessSteps, getServices } from "@/lib/content";
+import {
+  getCombineNote,
+  getCases,
+  getPosts,
+  getProcessSteps,
+  getProofCards,
+  getServices,
+} from "@/lib/content";
+import { ProofSection } from "@/components/home/ProofSection";
 import { Hero } from "@/components/home/Hero";
 import { GlassPane } from "@/components/ui/GlassPane";
 import { SectionHead } from "@/components/page/SectionHead";
@@ -66,6 +74,7 @@ const ROW_LINK =
 export default function Home() {
   // Every published case (Matt included), drifting in the reel.
   const work = getCases();
+  const proof = getProofCards();
   const services = getServices();
   const steps = getProcessSteps();
   const posts = getPosts().slice(0, 3);
@@ -87,6 +96,8 @@ export default function Home() {
             <CaseReel cases={work} />
           </Pane>
         )}
+
+        {proof.length > 0 && <ProofSection cards={proof} />}
 
         <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
           <Pane id="services" className="lg:col-span-7">
