@@ -13,6 +13,7 @@
 :root {
   --room: 242 236 226; /* #F2ECE2  page ground, header, input fill */
   --surface: 226 213 192; /* #E2D5C0  alternate sections, form, footer */
+  --card: 255 255 255; /* #FFFFFF  solid cards (body polish 2026-12-04) */
   --raised: 211 194 166; /* #D3C2A6  cards, disabled fills */
   --line: 166 149 123; /* #A6957B  decorative dividers only */
   --text: 21 16 12; /* #15100C  headings, body, focus ring */
@@ -28,6 +29,7 @@
 .on-liquid {
   --room: 42 18 21; /* #2A1215 */
   --surface: 53 23 27; /* #35171B */
+  --card: 53 23 27; /* = surface: no white cards in the dark liquid */
   --raised: 67 32 39; /* #432027 */
   --line: 99 56 64; /* #633840 */
   --text: 246 238 228; /* #F6EEE4 */
