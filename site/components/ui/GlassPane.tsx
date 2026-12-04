@@ -23,8 +23,9 @@ import { cn } from "@/lib/cn";
  *  Edge: an SVG backdrop filter that bends the liquid across a curved rim
  *  and splits it into colour. It reads lighter than the frost, which is
  *  why it is opt-in. Phones and other browsers never get it.
- *  - The dark tint is 70% so text passes WCAG AA even over the brightest
- *    amber of the liquid (muted text 4.75:1, body text 9:1 at worst).
+ *  - The tint is the page colour at 75% so text passes WCAG AA over any
+ *    part of the liquid. With the light Bone palette the worst case is
+ *    the darkest oxblood: muted text 5.06:1, body text 9.19:1 at worst.
  *
  *  It marks itself as a liquid opening, so the liquid keeps running
  *  while a pane is on screen.
@@ -37,7 +38,7 @@ const RIM = 15;
 const BEND = 40;
 const FROST = 6.5;
 const SPLIT = 0.3;
-const TINT = 0.7;
+const TINT = 0.75;
 
 const CHANNELS = [
   "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0",

@@ -1,7 +1,7 @@
 import { LiquidBackdrop } from "@/components/home/liquid/LiquidBackdrop";
 
 /** How much of the page colour lies over the liquid. */
-export const PAGE_LIQUID_DIM = 0.7;
+export const PAGE_LIQUID_DIM = 0.75;
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -12,9 +12,10 @@ export const PAGE_LIQUID_DIM = 0.7;
  *  loads after the page is idle, never holds up the headline, and falls
  *  back to the still poster with reduced motion or no WebGL2.
  *
- *  Dimmed with the page colour at 70%: the lightest level where muted
- *  text on it still reads at 4.5:1 or better over the liquid's brightest
- *  amber, so the inner pages' headings and leads stay readable.
+ *  Dimmed with the page colour at 75%: with the light Bone palette the
+ *  worst case is the liquid's darkest oxblood, and 75% is where muted
+ *  text still reads 5.06:1 over it (70% gave 4.43, under AA), so the
+ *  inner pages' headings and leads stay readable.
  *
  *  Fixed behind everything (z-index -10). It marks itself as a liquid
  *  opening, so the liquid runs for as long as the page is open.

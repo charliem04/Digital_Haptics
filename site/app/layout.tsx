@@ -52,8 +52,8 @@ const body = localFont({
 
 /** Browser chrome and native controls match the dark room. */
 export const viewport: Viewport = {
-  themeColor: "#12161A",
-  colorScheme: "dark",
+  themeColor: "#F2ECE2",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {

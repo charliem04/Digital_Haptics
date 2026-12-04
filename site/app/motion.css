@@ -21,7 +21,7 @@
 }
 
 html[data-motion-page="molten"] .motion-page {
-  background: linear-gradient(90deg, #871922, #e22e20 26%, #f56c36 52%, #f5a254 76%, #133236);
+  background: linear-gradient(90deg, #7a1e24, #a8352d 26%, #d06a48 52%, #f0d2ac 76%, #2a1215);
 }
 
 html[data-motion-page="sheet"] .motion-page {
@@ -443,10 +443,10 @@ html[data-motion-text="underline"] [data-mt-state="in"] .motion-key {
   aspect-ratio: 1;
   background: conic-gradient(
     transparent 0 66%,
-    #871922 74%,
-    #e22e20 82%,
-    #f56c36 89%,
-    #f5a254 96%,
+    #7a1e24 74%,
+    #a8352d 82%,
+    #d06a48 89%,
+    #f0d2ac 96%,
     transparent 100%
   );
   content: "";
@@ -608,7 +608,7 @@ html:is([data-motion-hover="glow"], [data-motion-hover="ring"]) [data-hover]:foc
   overflow: hidden;
   min-height: 200px;
   border-radius: var(--r-panel);
-  background: #181c21;
+  background: #2a1215; /* the liquid ramp's empty space */
 }
 
 .molten-art > span {
@@ -978,9 +978,9 @@ html[data-motion-page="veil"] .motion-page[data-phase="reveal"] {
 html[data-motion-page="ripple"] .motion-page {
   background: radial-gradient(
     circle at var(--tx, 50%) var(--ty, 50%),
-    #f5a254,
-    #f56c36 55%,
-    #e22e20
+    #f0d2ac,
+    #d06a48 55%,
+    #a8352d
   );
 }
 html[data-motion-page="ripple"] .motion-page[data-phase="cover"] {
