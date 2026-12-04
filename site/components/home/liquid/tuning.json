@@ -28,47 +28,47 @@
   "ramp": [
     {
       "at": 0,
-      "color": "#181c21"
+      "color": "#2a1215"
     },
     {
       "at": 0.1,
-      "color": "#133236"
+      "color": "#3a161b"
     },
     {
       "at": 0.2,
-      "color": "#1c4345"
+      "color": "#521c22"
     },
     {
       "at": 0.27,
-      "color": "#415a54"
+      "color": "#6e2228"
     },
     {
       "at": 0.32,
-      "color": "#987d57"
+      "color": "#9a3a32"
     },
     {
       "at": 0.37,
-      "color": "#f5a254"
+      "color": "#f0d2ac"
     },
     {
       "at": 0.43,
-      "color": "#ea843e"
+      "color": "#d06a48"
     },
     {
       "at": 0.54,
-      "color": "#f56c36"
+      "color": "#a8352d"
     },
     {
       "at": 0.66,
-      "color": "#e22e20"
+      "color": "#7a1e24"
     },
     {
       "at": 0.82,
-      "color": "#871922"
+      "color": "#4a1016"
     },
     {
       "at": 1,
-      "color": "#2b141a"
+      "color": "#1e0709"
     }
   ]
 }

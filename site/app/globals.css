@@ -3,21 +3,40 @@
 @tailwind utilities;
 
 /* ── DESIGN TOKENS ───────────────────────────────────────────────────
-   Molten Room. Roles and measured contrast: docs/VISUAL_GUIDE.md §2.
+   Bone · contrast (2026-12-04): cream rooms, near-black text, oxblood
+   accent. The token names (amber, …) are kept from Molten Room so no
+   component changes; `amber` is the accent, now oxblood. Roles and
+   measured contrast: docs/VISUAL_GUIDE.md §2.
 
    Colors are space-separated RGB channels so Tailwind opacity works
    (`bg-room/40`). tailwind.config.ts maps every utility onto these. */
 :root {
-  --room: 18 22 26; /* #12161A  page ground, header, input fill */
-  --surface: 26 32 37; /* #1A2025  alternate sections, form, footer */
-  --raised: 35 44 48; /* #232C30  cards, disabled fills */
-  --line: 59 72 71; /* #3B4847  decorative dividers only */
-  --text: 238 241 238; /* #EEF1EE  headings, body, focus ring */
-  --muted: 169 181 178; /* #A9B5B2  secondary text, input borders */
-  --amber: 245 162 84; /* #F5A254  primary action, brand marks */
-  --amber-hover: 249 184 120; /* #F9B878  primary hover */
-  --on-amber: 23 19 16; /* #171310  text and icons on amber */
-  --error: 255 157 138; /* #FF9D8A  error text and field border */
+  --room: 242 236 226; /* #F2ECE2  page ground, header, input fill */
+  --surface: 226 213 192; /* #E2D5C0  alternate sections, form, footer */
+  --raised: 211 194 166; /* #D3C2A6  cards, disabled fills */
+  --line: 166 149 123; /* #A6957B  decorative dividers only */
+  --text: 21 16 12; /* #15100C  headings, body, focus ring */
+  --muted: 72 62 53; /* #483E35  secondary text, input borders */
+  --amber: 110 26 32; /* #6E1A20  primary action, brand marks (oxblood) */
+  --amber-hover: 135 35 41; /* #872329  primary hover */
+  --on-amber: 250 244 234; /* #FAF4EA  text and icons on amber */
+  --error: 154 35 24; /* #9A2318  error text and field border */
+}
+
+/* Dark token set for copy that sits straight on the liquid (the Home
+   hero), where the liquid is dark oxblood: light text, cream accent. */
+.on-liquid {
+  --room: 42 18 21; /* #2A1215 */
+  --surface: 53 23 27; /* #35171B */
+  --raised: 67 32 39; /* #432027 */
+  --line: 99 56 64; /* #633840 */
+  --text: 246 238 228; /* #F6EEE4 */
+  --muted: 210 191 180; /* #D2BFB4 */
+  --amber: 241 217 184; /* #F1D9B8 */
+  --amber-hover: 251 232 207; /* #FBE8CF */
+  --on-amber: 42 18 21; /* #2A1215 */
+  --error: 255 180 163; /* #FFB4A3 */
+  color: rgb(var(--text));
 }
 
 /* ── FONT FALLBACK ───────────────────────────────────────────────────
@@ -47,7 +66,7 @@
 /* ── BASE ──────────────────────────────────────────────────────────── */
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   /* Keep the scrollbar's space even while scrolling is locked (menu,

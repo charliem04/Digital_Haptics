@@ -47,7 +47,7 @@ export function Hero({ backdrop = <LiquidBackdrop /> }: { backdrop?: ReactNode }
       aria-labelledby="hero-title"
       data-track-loc="hero"
       data-liquid-opening
-      className="relative -mt-20 overflow-hidden"
+      className="on-liquid relative -mt-20 overflow-hidden"
     >
       {backdrop}
 

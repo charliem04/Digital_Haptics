@@ -1,4 +1,4 @@
-# Digital Haptics visual guide: Molten Room
+# Digital Haptics visual guide: Molten Room (palette: Bone · contrast)
 
 Status: **approved by the owner on 2026-11-22.** This is the design system (`docs/PLAN.md` §4). The production site moves to it phase by phase (R1–R7).
 
@@ -19,42 +19,47 @@ Four rules decide most questions:
 
 ### 2.1 Tokens
 
+**Bone · contrast** (owner's pick, 2026-12-04; chosen in `/lab/looks` and previewed on the live layout). It replaces Molten Room's dark palette. Token names are unchanged so no component changed: `amber` is the accent role, now oxblood.
+
 | Token | Hex | Role |
 |---|---|---|
-| `room` | `#12161A` | Page ground, input fill |
-| `surface` | `#1A2025` | Alternate sections, form panel, footer |
-| `raised` | `#232C30` | Service cards, disabled fills |
-| `line` | `#3B4847` | Decorative dividers only |
-| `text` | `#EEF1EE` | Headings, body, focus ring |
-| `muted` | `#A9B5B2` | Secondary text, input borders, placeholders |
-| `amber` | `#F5A254` | Primary button, sticky CTA, logo mark, step rule |
-| `amber-hover` | `#F9B878` | Primary button hover |
-| `on-amber` | `#171310` | Text and icons on amber |
-| `error` | `#FF9D8A` | Error text and error field border |
+| `room` | `#F2ECE2` | Page ground, input fill, glass tint |
+| `surface` | `#E2D5C0` | Alternate sections, form panel, footer |
+| `raised` | `#D3C2A6` | Service cards, disabled fills |
+| `line` | `#A6957B` | Decorative dividers only |
+| `text` | `#15100C` | Headings, body, focus ring |
+| `muted` | `#483E35` | Secondary text, input borders, placeholders |
+| `amber` | `#6E1A20` | Accent (oxblood): primary button, sticky CTA, logo mark, score rings |
+| `amber-hover` | `#872329` | Primary button hover |
+| `on-amber` | `#FAF4EA` | Text and icons on the accent |
+| `error` | `#9A2318` | Error text and error field border |
 
-The liquid keeps its own 11-stop ramp (§6.1). Those colours are not UI tokens.
+**On the liquid** (`.on-liquid` in globals.css, used by the Home hero, whose copy sits on the dark oxblood liquid): room `#2A1215`, surface `#35171B`, raised `#432027`, line `#633840`, text `#F6EEE4`, muted `#D2BFB4`, amber `#F1D9B8`, amber-hover `#FBE8CF`, on-amber `#2A1215`, error `#FFB4A3`.
 
-**`signal` (`#FF5A1F`) is retired.** It is close to the ramp's orange but competes with amber. Amber also gives better button contrast: 8.95:1 with `on-amber`, against 5.92:1 on `signal`.
+The liquid keeps its own 11-stop ramp (§6.1), now oxblood to cream. Those colours are not UI tokens. Page transitions, the inner-page molten art and the share image use the same ramp colours.
 
 ### 2.2 Measured contrast (WCAG)
 
-Each cell shows the flat ratio, then the worst case under the old grain layer (removed 2026-11-28, §5), where its strongest speck (11% grey) covered both the text and its surface. AA for body text is 4.5:1.
+Flat ratios. AA for body text is 4.5:1.
 
 | Text | on `room` | on `surface` | on `raised` |
 |---|---|---|---|
-| `text` | 15.97 / 12.61 | 14.45 / 11.30 | 12.51 / 9.79 |
-| `muted` | 8.60 / 7.14 | 7.78 / 6.39 | 6.74 / 5.54 |
-| `amber` | 8.81 / 7.26 | 7.97 / 6.50 | 6.90 / 5.63 |
-| `error` | 9.04 / 7.43 | 8.18 / 6.65 | 7.08 / 5.76 |
+| `text` | 16.08 | 13.06 | 10.83 |
+| `muted` | 8.86 | 7.20 | 5.97 |
+| `amber` | 9.76 | 7.92 | 6.57 |
+| `error` | 6.80 | 5.52 | 4.58 |
+
+On-liquid set, on its own `room` / `surface` / `raised`: `text` 15.28 / 14.16 / 12.39, `muted` 9.91 / 9.19 / 8.04, `amber` 12.84 / 11.91 / 10.41.
 
 | Other pair | Ratio | Result |
 |---|---|---|
-| `on-amber` on `amber` | 8.95 | Pass |
-| `on-amber` on `amber-hover` | 10.69 | Pass |
-| `muted` border on `room` | 8.60 | Pass (3:1 needed) |
-| `line` on `room` / `surface` | 1.91 / 1.73 | **Decorative only.** Never the only edge of a control |
-| `text` on liquid amber `#F5A254` | 1.81 | **Fails.** This is why text never sits on liquid |
-| `text` on liquid red `#E22E20` | 3.97 | **Fails** |
+| `on-amber` on `amber` | 10.48 | Pass |
+| `on-amber` on `amber-hover` | 8.34 | Pass |
+| `muted` border on `room` | 8.86 | Pass (3:1 needed) |
+| `line` on `room` / `surface` | 2.48 / 2.01 | **Decorative only.** Never the only edge of a control |
+| On-liquid `text` on liquid oxblood `#6E2228` | 9.50 | Pass |
+| On-liquid `text` on liquid orange `#D06A48` | 3.13 | **Fails** |
+| On-liquid `text` on liquid cream `#F0D2AC` | 1.26 | **Fails.** Where the bright edge of a mass crosses the hero copy, contrast drops; the rest of the page keeps text in panes |
 
 ## 3. Type
 
@@ -113,14 +118,14 @@ If grain comes back on flat surfaces:
 
 ### 6.1 Ramp
 
-`#181c21` 0 · `#133236` 0.10 · `#1c4345` 0.20 · `#415a54` 0.27 · `#987d57` 0.32 · `#f5a254` 0.37 · `#ea843e` 0.43 · `#f56c36` 0.54 · `#e22e20` 0.66 · `#871922` 0.82 · `#2b141a` 1
+`#2a1215` 0 · `#3a161b` 0.10 · `#521c22` 0.20 · `#6e2228` 0.27 · `#9a3a32` 0.32 · `#f0d2ac` 0.37 · `#d06a48` 0.43 · `#a8352d` 0.54 · `#7a1e24` 0.66 · `#4a1016` 0.82 · `#1e0709` 1 (Bone · contrast, 2026-12-04)
 
 ### 6.2 Where it appears
 
 | Page | Treatment |
 |---|---|
 | Home | **Live.** One fixed canvas seen through the hero, a wide band after Work, a side window beside Process, and the final CTA (owner's choice, 2026-11-23) |
-| Work, case studies, Services and service pages, Pricing, About, Trades, cities | **Live, dimmed** (owner's pick, 2026-11-25): Home's own liquid (`PageLiquid` wraps `LiquidBackdrop`), fixed behind the page with `room` at 70% over it. That is the lightest dim where muted text still reads 4.6:1 over the brightest amber (headings 8.5:1). Loads after idle like Home; Lighthouse stays 98–100. Every section is a squircle glass pane (`PagePane`) in a stack with room above the footer (`PaneStack`), cards are hairline, and the final CTA is a glass pane. The older CSS-only `PageGlow` stays in the code, unused |
+| Work, case studies, Services and service pages, Pricing, About, Trades, cities | **Live, dimmed** (owner's pick, 2026-11-25): Home's own liquid (`PageLiquid` wraps `LiquidBackdrop`), fixed behind the page with `room` at 75% over it (70% before Bone · contrast). With the light palette the worst case is the darkest oxblood: muted text 5.06:1, headings 9.19:1. Loads after idle like Home; Lighthouse stays 98–100. Every section is a squircle glass pane (`PagePane`) in a stack with room above the footer (`PaneStack`), cards are hairline, and the final CTA is a glass pane. The older CSS-only `PageGlow` stays in the code, unused |
 | Blog, posts | **None.** Plain `room` ground and the solid `surface` CTA band |
 | `/start`, thanks | **None.** Nothing competes with the form |
 | Legal, 404 | **None** |

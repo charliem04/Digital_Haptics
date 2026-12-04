@@ -29,11 +29,12 @@ const FONTS = join(ROOT, "scripts", "og-fonts");
 
 const HEADLINE = "Websites that book the job.";
 
+/* The Home hero's on-liquid tokens (Bone · contrast, globals.css .on-liquid). */
 const C = {
-  room: "#12161A",
-  text: "#EEF1EE",
-  muted: "#A9B5B2",
-  amber: "#F5A254",
+  room: "#2A1215",
+  text: "#F6EEE4",
+  muted: "#D2BFB4",
+  amber: "#F1D9B8",
 };
 
 const fonts = [
@@ -49,8 +50,8 @@ const fonts = [
 const LIQUID = `data:image/svg+xml;base64,${Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
     <defs>
-      <radialGradient id="haze"><stop offset="0" stop-color="#1c4345"/><stop offset=".6" stop-color="#133236"/><stop offset="1" stop-color="#133236" stop-opacity="0"/></radialGradient>
-      <radialGradient id="mass" cx=".56" cy=".6" r=".62"><stop offset="0" stop-color="#2b141a"/><stop offset=".2" stop-color="#871922"/><stop offset=".42" stop-color="#e22e20"/><stop offset=".6" stop-color="#f56c36"/><stop offset=".76" stop-color="#f5a254"/><stop offset=".86" stop-color="#987d57"/><stop offset=".94" stop-color="#415a54"/><stop offset="1" stop-color="#1c4345" stop-opacity="0"/></radialGradient>
+      <radialGradient id="haze"><stop offset="0" stop-color="#521c22"/><stop offset=".6" stop-color="#3a161b"/><stop offset="1" stop-color="#3a161b" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mass" cx=".56" cy=".6" r=".62"><stop offset="0" stop-color="#1e0709"/><stop offset=".2" stop-color="#7a1e24"/><stop offset=".42" stop-color="#a8352d"/><stop offset=".6" stop-color="#d06a48"/><stop offset=".76" stop-color="#f0d2ac"/><stop offset=".86" stop-color="#9a3a32"/><stop offset=".94" stop-color="#6e2228"/><stop offset="1" stop-color="#521c22" stop-opacity="0"/></radialGradient>
       <linearGradient id="fade"><stop offset=".66" stop-color="${C.room}"/><stop offset=".78" stop-color="${C.room}" stop-opacity="0"/></linearGradient>
     </defs>
     <rect width="1200" height="630" fill="${C.room}"/>
