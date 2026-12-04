@@ -84,6 +84,7 @@ export function footerData(): FooterData {
       ...link("/trades/"),
       ...link(CTA_HREF),
       ...link("/blog/"),
+      ...link("/how-its-built/"),
     ],
     services,
     areas: site.serviceArea.cities.map((city) => {

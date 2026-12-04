@@ -20,17 +20,21 @@ export function MoreLink({
   href,
   children,
   className,
+  ungated,
 }: {
   href: string;
   children: React.ReactNode;
   className?: string;
+  /** For pages the registry doesn't list, like each case study, that the
+   *  caller already knows are built. */
+  ungated?: boolean;
 }) {
   // mailto:, tel:, https: — off-site, so the registry has no opinion.
   const external = /^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//");
   // Same-page anchors and the home page are always reachable; anything
   // else has to be a live route in the registry.
   const path = href.split("#")[0];
-  const reachable = external || path === "" || path === "/" || isLive(path);
+  const reachable = ungated || external || path === "" || path === "/" || isLive(path);
   if (!reachable) return null;
 
   return (

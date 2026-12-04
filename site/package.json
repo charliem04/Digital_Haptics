@@ -14,12 +14,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "deploy": "npm run build && wrangler deploy",
-    "test": "node --experimental-strip-types --no-warnings --test \"worker/test/*.test.ts\"",
+    "test": "node --experimental-strip-types --no-warnings --test \"worker/test/*.test.ts\" \"scripts/test/*.test.mjs\"",
     "worker:dev": "node scripts/worker-flags.mjs && wrangler dev",
     "preview:build": "node scripts/preview-build.mjs",
     "preview:deploy": "npm run preview:build && wrangler versions upload --preview-alias preview",
     "check": "node scripts/check.mjs app components lib content site.config.ts",
     "routes": "node scripts/routes.mjs",
+    "proof": "node scripts/proof.mjs",
     "harden": "node scripts/harden.mjs"
   },
   "dependencies": {

@@ -39,7 +39,11 @@ import { budgets, smsConsent, timelines, trades } from "@/data/intake";
 import { about } from "@/data/about";
 import { cities, type City } from "@/data/cities";
 import { trades as tradePages, type Trade } from "@/data/trades";
+import proofJson from "@/data/proof.json";
+import { selectProofCards } from "@/lib/proof";
 import type {
+  ProofCard,
+  ProofFile,
   Act,
   CaseStudy,
   Faq,
@@ -68,8 +72,21 @@ export function getLeadFlowSteps(): LeadFlowStep[] {
 
 /* ── Services, pricing, process ──────────────────────────────────── */
 
+/** Live services: flagged ones follow their flag, drafts show only on previews. */
 export function getServices(): Service[] {
-  return services.filter((s) => isOn(s.flag)).map(({ flag: _flag, ...s }) => s);
+  return services
+    .filter((s) => isOn(s.flag) && (IS_PREVIEW || !s.draft))
+    .map(({ flag: _flag, ...s }) => s);
+}
+
+/** Every live service except Care, which Home shows as its own band. */
+export function getCoreServices(): Service[] {
+  return getServices().filter((s) => s.slug !== "care");
+}
+
+/** Care, when this build shows it. */
+export function getCare(): Service | undefined {
+  return getService("care");
 }
 
 export function getService(slug: string): Service | undefined {
@@ -193,6 +210,11 @@ export function getFeaturedCases(): CaseStudy[] {
   return getCases()
     .filter((c) => c.featured)
     .slice(0, 3);
+}
+
+/** Measured client sites for Home's proof section (lib/proof.ts). */
+export function getProofCards(): ProofCard[] {
+  return selectProofCards(getCases(), proofJson as ProofFile);
 }
 
 /** Cases that used a service, for its sub-page. */

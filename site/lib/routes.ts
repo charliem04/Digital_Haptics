@@ -20,7 +20,7 @@
  */
 import { site } from "@/site.config";
 import { isOn, type FlagName } from "./flags";
-import { cityVisible, getTrades, hasCases, hasPosts } from "./content";
+import { cityVisible, getCare, getTrades, hasCases, hasPosts } from "./content";
 
 export type RouteNode = {
   href: string;
@@ -79,6 +79,8 @@ export const nav: RouteNode[] = [
         flag: "automations",
         priority: 0.8,
       },
+      // A draft until priced: getCare() is undefined outside previews.
+      { href: "/services/care/", label: "Care", live: getCare() !== undefined, priority: 0.7 },
     ],
   },
   { href: "/pricing/", label: "Pricing", live: true, priority: 0.8 },
@@ -115,6 +117,7 @@ export const auxRoutes: RouteNode[] = [
       priority: 0.7,
     })
   ),
+  { href: "/how-its-built/", label: "How it's built", live: true, priority: 0.6 },
   { href: "/privacy/", label: "Privacy policy", live: true, noindex: true },
   // Phase 1 design system. Hidden: noindex, out of the sitemap, linked
   // from nowhere (PLAN §9).

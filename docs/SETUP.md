@@ -159,3 +159,12 @@ Conversion events (`cta_click`, `form_start`, `form_submit`, `call_click`, `book
 
 Run `npm run build`, then `npm run worker:dev` in `site/`. It serves the built site plus the Worker on a local database. To exercise Turnstile, create `site/.dev.vars` (git-ignored) with Cloudflare's published test secret `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA`, and build with `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA`. Never put real keys in that file.
 
+
+## Refreshing client numbers (Home's "Live client sites")
+
+The numbers on Home come from `site/data/proof.json` (docs/superpowers/specs/2026-12-03-trust-sections-design.md §5.2). Refresh them about once a month:
+
+1. **PageSpeed scores.** In `site/`, run `npm run proof`. It measures every published case with a live link (mobile, all four categories) and writes the scores with today's date. A site that fails keeps its last scores. Without a key Google rate-limits anonymous calls (HTTP 429), so put a free PageSpeed Insights API key in `site/.env.local` as `PAGESPEED_API_KEY=` (Google Cloud console → APIs & Services → enable "PageSpeed Insights API" → Credentials → API key).
+2. **By hand, per client slug:** `launched` ("2026-03"), `leads` (`count`, `since`, `asOf`) from the form-to-email count, and `search` (`clicks`, optional `impressions`, `from`, `to`) from Search Console.
+3. **Consent.** Leads and search show only once you set `"shareNumbers": true` for that client, after they agree. Demo builds never show them.
+4. Commit `site/data/proof.json`. A client with no `pagespeed` block gets no card; with none at all, the section is hidden.

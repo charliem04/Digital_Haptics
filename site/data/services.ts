@@ -18,6 +18,10 @@ export const services: (Service & { flag?: FlagName })[] = [
     code: "ACT.01",
     name: "Web Design",
     short: "Sites that look like the work you do: solid, square, built right.",
+    problem: "Customers judge you by your site in seconds, mostly on a phone.",
+    outcome:
+      "A fast custom site built for calls: click-to-call, a short quote form, real photos of your work.",
+    result: "More calls from the people already looking.",
     lead: "A website built for how your customers actually find you: on a phone, between other things, ready to call the first business that looks like it knows what it is doing.",
     included: [
       "Design and build for phones first, then desktop",
@@ -52,6 +56,9 @@ export const services: (Service & { flag?: FlagName })[] = [
     code: "ACT.02",
     name: "Local SEO",
     short: "Found first when someone nearby searches for your trade.",
+    problem: "If you're not in the top local results, the next contractor gets the call.",
+    outcome: "Service and city pages, Google Business Profile upkeep and a monthly report.",
+    result: "Found by people searching nearby.",
     lead: "When someone in your area searches for your trade, local SEO is the work that puts your business in front of them, and gives them a reason to call you instead of the next listing.",
     included: [
       "Google Business Profile set up, filled in and kept current",
@@ -75,8 +82,9 @@ export const services: (Service & { flag?: FlagName })[] = [
         a: "Not always. If your current site is sound, we work with it. If it is holding you back, we say so.",
       },
     ],
-    price: "Local SEO from $100/mo",
-    priceFrom: "$100",
+    // Charles, 2026-12-03: $50 a month.
+    price: "Local SEO from $50/mo",
+    priceFrom: "$50",
     priceUnit: "per month",
     system: "SEO",
   },
@@ -85,6 +93,9 @@ export const services: (Service & { flag?: FlagName })[] = [
     code: "ACT.03",
     name: "Google Business Profile",
     short: "Your listing on Google and Maps, set up right and kept current.",
+    problem: "Most local customers see your Google listing before your website.",
+    outcome: "A complete, accurate profile with photos, services, hours and posts kept current.",
+    result: "A listing that looks as good as your work.",
     lead: "For a lot of customers, your Google listing is the first thing they see, before your website and before they call. We set it up, keep it accurate and keep it active, so it works for you while you're on the job.",
     included: [
       "A new profile created, or your existing one claimed",
@@ -135,6 +146,9 @@ export const services: (Service & { flag?: FlagName })[] = [
     code: "ACT.04",
     name: "Integrations",
     short: "Your site connected to the tools your business runs on.",
+    problem: "Leads get typed by hand into three different places.",
+    outcome: "Your site connected to the tools you already run: booking, CRM, invoicing.",
+    result: "Hours back every week, and nothing lost.",
     lead: "A website does more when it plugs into the rest of the business: customers book a time, quote requests land where you'll see them, and your Google reviews do some of the selling. Every site we build comes with the basics connected. Bigger hookups are added when you need them.",
     included: [
       "Online booking built into the site, with Calendly or Cal.com",
@@ -184,6 +198,9 @@ export const services: (Service & { flag?: FlagName })[] = [
     code: "ACT.05",
     name: "Automations",
     short: "Every form and missed call gets a reply in seconds.",
+    problem: "Most leads hire whoever replies first.",
+    outcome: "Instant replies, owner alerts and follow-ups, on every form and missed call.",
+    result: "Every lead answered in seconds.",
     lead: "Leads go cold while you are on a roof or under a sink. Automations reply to every form and missed call for you, alert you right away, and keep the lead warm until you can call back.",
     included: [
       "Form capture from your website",
@@ -203,6 +220,56 @@ export const services: (Service & { flag?: FlagName })[] = [
     priceUnit: "per month",
     system: "SMS",
     flag: "automations",
+  },
+  {
+    slug: "care",
+    code: "ACT.06",
+    name: "Care",
+    short: "Hosting, domain, security and fixes, handled.",
+    problem: "Sites break, certificates expire and domains lapse when nobody is watching.",
+    outcome: "Hosting, domain, security and fixes handled for you.",
+    result: "A site you never have to think about.",
+    lead: "Care is the work after launch: keeping your site online, secure and current, so the domain renews, the certificate stays valid, and when something breaks you have one person to call.",
+    included: [
+      "Hosting on Cloudflare",
+      "Domain and DNS managed",
+      "Security certificate, auto-renewed",
+      "Backups and version history",
+      "Uptime watched",
+      "Troubleshooting when something breaks",
+      "Small content changes",
+      "Monthly speed check",
+    ],
+    careIncludes: [
+      "Hosting on Cloudflare",
+      "Domain and DNS managed",
+      "Security certificate, auto-renewed",
+      "Backups and version history",
+      "Uptime watched",
+      "Troubleshooting when something breaks",
+      "Small content changes",
+      "Monthly speed check",
+    ],
+    forWho: [
+      "Owners who would rather not deal with hosting, domains or renewals",
+      "Businesses whose site was built by someone they can no longer reach",
+      "Anyone who wants small changes made without learning a website editor",
+    ],
+    faq: [
+      {
+        q: "Do I need Care if you built my site?",
+        a: "No. You own the site and can host it anywhere. Care is for owners who want the hosting, renewals and fixes handled by the person who built it.",
+      },
+      {
+        q: "Can you take over a site someone else built?",
+        a: "Often, yes. We look at how it is built and hosted first, and tell you plainly whether it makes sense to look after it or move it.",
+      },
+    ],
+    // Charles, 2026-12-03: $50 a month.
+    price: "Care from $50/mo",
+    priceFrom: "$50",
+    priceUnit: "per month",
+    system: "care",
   },
 ];
 

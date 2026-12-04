@@ -81,6 +81,14 @@ export type Service = {
   addOns?: string[];
   /** One line under the price on /pricing, e.g. what comes free. */
   pricingNote?: string;
+  /** Home's value rows (spec 2026-12-03 §5.3): one sentence each. */
+  problem: string;
+  outcome: string;
+  result: string;
+  /** Not offered yet: shown only in preview builds. */
+  draft?: boolean;
+  /** Care's inclusions, listed in its band on Home. */
+  careIncludes?: string[];
 };
 
 /** One step of a process strip (PLAN §5). */
@@ -129,3 +137,43 @@ export type CaseStudy = {
 
 /** A select or checkbox option (PLAN §5, /start). */
 export type Option = { value: string; label: string };
+
+/* ── Client proof (data/proof.json, docs/superpowers/specs/2026-12-03) ── */
+
+/** Mobile PageSpeed Insights scores, 0–100, from `npm run proof`. */
+export type PageSpeedScores = {
+  measured: string;
+  strategy: "mobile";
+  performance: number;
+  accessibility: number;
+  bestPractices: number;
+  seo: number;
+};
+
+/**
+ * One client's measurements. `pagespeed` comes from `npm run proof`;
+ * everything else is entered by hand. Leads and search show only with
+ * `shareNumbers: true`, set once the client agrees.
+ */
+export type ProofEntry = {
+  launched?: string;
+  shareNumbers?: boolean;
+  pagespeed?: PageSpeedScores;
+  leads?: { count: number; since: string; asOf: string };
+  search?: { clicks: number; impressions?: number; from: string; to: string };
+};
+
+/** data/proof.json, keyed by case slug. */
+export type ProofFile = Record<string, ProofEntry>;
+
+/** A measured case, ready for Home's proof section. */
+export type ProofCard = {
+  slug: string;
+  client: string;
+  trade: string;
+  location: string;
+  launched?: string;
+  pagespeed: PageSpeedScores;
+  leads?: ProofEntry["leads"];
+  search?: ProofEntry["search"];
+};

@@ -19,3 +19,6 @@ desktop.ini
 # Design reference runtime (the mockup viewer, not the design). Kept in the zip.
 docs/design-reference/digital-haptics-design-system/support.js
 docs/design-reference/digital-haptics-design-system/vendor/
+
+# Brainstorm mockups (local only)
+.superpowers/

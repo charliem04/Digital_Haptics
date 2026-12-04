@@ -29,7 +29,7 @@ What each item needs, with examples: [docs/SETUP.md §2](docs/SETUP.md). **The q
 
 | Item | Where | Needed from | Status |
 |---|---|---|---|
-| `[PRICE]` ×2 (×3 with 🚩): "Websites from [PRICE]", "Local SEO from [PRICE]/mo", 🚩 "Automations from [PRICE]/mo" | `site/data/services.ts` → `price` | You | Done 2026-11-17: $1,000 / $100/mo / 🚩 $500/mo |
+| `[PRICE]` ×2 (×3 with 🚩): "Websites from [PRICE]", "Local SEO from [PRICE]/mo", 🚩 "Automations from [PRICE]/mo" | `site/data/services.ts` → `price` | You | Done 2026-11-17: $1,000 / $100/mo / 🚩 $500/mo. Local SEO changed to $50/mo 2026-12-03 |
 | Budget ranges for the intake form (the field stays hidden until set) | `site/data/intake.ts` → `budgets` | You | Done 2026-11-17: five ranges, field now shown |
 | Timeline options: defaults in place, `// OPEN:` | `site/data/intake.ts` → `timelines` | You: confirm or edit | Done 2026-11-17: Charles's five options |
 | Case studies, all five drafts: `location`, `systems`, `summary`, `results` (`[RESULT]`), body sections, screenshots, `liveUrl`. **Then client permission** (`permission: true`) and `published: true`. Until permission, drafts render on previews as `/work/draft-N/` with no name, live link or screenshot: **keep the client name out of the body text until then too.** | `site/content/work/*.mdx` | You and each client | Coastal, DA Plumbing and CTL (labeled as a demo) published 2026-11-22. Douet A/C, Stan's stay hidden. |
@@ -61,6 +61,16 @@ What each item needs, with examples: [docs/SETUP.md §2](docs/SETUP.md). **The q
 | "Draft pending attorney review" notice on the legal pages: remove after review | `site/app/legal.tsx` | Attorney (QUESTIONS §20) | Removed 2026-11-17 (no attorney review, Charles's call) |
 | Blog: four guides drafted for review | `site/content/blog/*.mdx` | You: read and approve | Published in the build 2026-11-22 |
 | Trade pages: roofing, plumbing, dirt work copy | `site/data/trades.ts` | You: read and approve | Published in the build 2026-11-22 |
+
+## Trust sections (spec 2026-12-03)
+
+| Item | Where | Needed from | Status |
+|---|---|---|---|
+| Care price `[PRICE]` ("Care from [PRICE]/mo") | `site/data/services.ts` → `care` | You | Done 2026-12-03: $50/mo; Care is live (no longer `draft`) |
+| Care copy: `lead`, `forWho`, FAQ and the eight inclusions | `site/data/services.ts` → `care` | You: approve or rewrite | Open |
+| Value lines per service: `problem`, `outcome`, `result` (one sentence each, drafts) | `site/data/services.ts` | You: approve or rewrite | Open |
+| Client numbers: `launched`, `leads`, `search` per client, and `shareNumbers: true` only after each client agrees | `site/data/proof.json` (docs/SETUP.md "Refreshing client numbers") | You + each client | Open |
+| PageSpeed API key for `npm run proof` (free, Google Cloud) | `site/.env.local` → `PAGESPEED_API_KEY` | You | Open: without it the script is rate-limited and Home's numbers section stays hidden |
 
 ## Coming in later phases (from PLAN.md, logged when the code lands)
 
