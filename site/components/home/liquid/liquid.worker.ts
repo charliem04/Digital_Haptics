@@ -1,6 +1,6 @@
 import { LiquidEngine } from "./engine";
 import { createLoop, type LiquidLoop } from "./liquidLoop";
-import { pickSettings } from "./params";
+import { LOOK, pickSettings, type LiquidRecolor } from "./params";
 import type { LiquidOverrides, LiquidStats } from "@/lib/perf";
 
 /**
@@ -19,6 +19,8 @@ export type LiquidCommand =
       wanted: boolean;
       /** Perf probe only (lib/perf.ts). */
       overrides?: LiquidOverrides;
+      /** DEV ONLY palette preview. */
+      recolor?: LiquidRecolor;
     } & LiquidSize)
   | ({ type: "resize" } & LiquidSize)
   | { type: "wanted"; wanted: boolean };
@@ -54,6 +56,10 @@ async function init(command: Extract<LiquidCommand, { type: "init" }>) {
       scope.postMessage({ type: "lost" });
     });
     engine = await LiquidEngine.create(command.canvas, settings);
+    const recolor = command.recolor;
+    if (recolor) {
+      engine.retune({ look: { ...LOOK, ...recolor.look }, settings, ramp: recolor.ramp });
+    }
     // Uses the latest size, in case the page resized during compilation.
     draw();
     const live = engine;

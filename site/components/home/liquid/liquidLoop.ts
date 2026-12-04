@@ -59,7 +59,13 @@ export function createLoop(
   // A little under the target, so a 30 fps cap lands on every second
   // frame of a 60 Hz display rather than drifting to every third.
   const minInterval = target - 2;
-  const slowMs = Math.max(target, 1000 / 60) + SLOW_MARGIN_MS;
+  // Frames land on whole display refreshes, so judge against the interval
+  // the cap really gets on 60 Hz: 30 fps every 2nd refresh (33 ms), 24 fps
+  // every 3rd (50 ms). Against the raw 41.7 ms a 24 fps cap always read
+  // as slow and stepped down.
+  const vsync = 1000 / 60;
+  const shown = Math.max(1, Math.ceil(target / vsync - 0.05)) * vsync;
+  const slowMs = shown + SLOW_MARGIN_MS;
   const onStats = options.onStats;
   let drawn = 0;
   let statsAt = 0;

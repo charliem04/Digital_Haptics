@@ -12,3 +12,9 @@ export const DevTransitionPicker: ComponentType | null =
   process.env.NODE_ENV === "development"
     ? require("@/components/motion/TransitionPicker").TransitionPicker
     : null;
+
+/** The `?palette=` preview (components/dev/PalettePreview), or null in a build. */
+export const DevPalettePreview: ComponentType | null =
+  process.env.NODE_ENV === "development"
+    ? require("@/components/dev/PalettePreview").PalettePreview
+    : null;

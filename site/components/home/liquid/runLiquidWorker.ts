@@ -1,5 +1,6 @@
 import type { LiquidEvents } from "./runLiquid";
 import type { LiquidCommand, LiquidReport } from "./liquid.worker";
+import type { LiquidRecolor } from "./params";
 import { LIQUID_STATS_EVENT, perfFlags } from "@/lib/perf";
 
 /**
@@ -12,7 +13,9 @@ export async function runLiquidWorker(
   root: HTMLElement,
   /** The parts of the page the liquid shows through. */
   openings: Element[],
-  events: LiquidEvents
+  events: LiquidEvents,
+  /** DEV ONLY palette preview. */
+  recolor?: LiquidRecolor
 ): Promise<() => void> {
   const offscreen = canvas.transferControlToOffscreen();
   const worker = new Worker(new URL("./liquid.worker.ts", import.meta.url));
@@ -70,6 +73,7 @@ export async function runLiquidWorker(
       phone: isPhone(),
       wanted: isWanted(),
       overrides: perfFlags()?.liquid,
+      recolor,
       ...measure(),
     },
     [offscreen]

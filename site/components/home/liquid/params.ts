@@ -83,3 +83,6 @@ export const STEP_DOWN_DPR = 1;
 export type LiquidLook = typeof tuning.look;
 
 export const LOOK: Readonly<LiquidLook> = tuning.look;
+
+/** DEV ONLY palette preview (lib/palettePreview.ts): a different ramp and look. */
+export type LiquidRecolor = { ramp: readonly RampStop[]; look?: Partial<LiquidLook> };

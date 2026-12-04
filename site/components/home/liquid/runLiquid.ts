@@ -1,6 +1,6 @@
 import { LiquidEngine, yieldToPage } from "./engine";
 import { createLoop } from "./liquidLoop";
-import { pickSettings } from "./params";
+import { LOOK, pickSettings, type LiquidRecolor } from "./params";
 import { LIQUID_STATS_EVENT, perfFlags } from "@/lib/perf";
 
 /**
@@ -21,12 +21,15 @@ export async function runLiquid(
   root: HTMLElement,
   /** The parts of the page the liquid shows through. */
   openings: Element[],
-  events: LiquidEvents
+  events: LiquidEvents,
+  /** DEV ONLY palette preview. */
+  recolor?: LiquidRecolor
 ): Promise<() => void> {
   const phone = window.matchMedia("(max-width: 640px)").matches;
   const overrides = perfFlags()?.liquid ?? {};
   const settings = pickSettings(phone, overrides);
   const engine = await LiquidEngine.create(canvas, settings);
+  if (recolor) engine.retune({ look: { ...LOOK, ...recolor.look }, settings, ramp: recolor.ramp });
   if (overrides.stats) engine.enableGpuTimer();
   const loop = createLoop(engine, settings, {
     governor: overrides.governor,
