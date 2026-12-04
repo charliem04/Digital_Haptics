@@ -20,6 +20,7 @@
     "preview:deploy": "npm run preview:build && wrangler versions upload --preview-alias preview",
     "check": "node scripts/check.mjs app components lib content site.config.ts",
     "routes": "node scripts/routes.mjs",
+    "proof": "node scripts/proof.mjs",
     "harden": "node scripts/harden.mjs"
   },
   "dependencies": {
