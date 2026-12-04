@@ -18,18 +18,15 @@ const DECIDE = `(function(){try{if(matchMedia("(prefers-reduced-motion: reduce)"
  * waits for this. Timing is CSS (app/motion.css, INTRO), so it clears by
  * itself even if the app's scripts never run; IntroHandoff adds the
  * counter, the flight onto the logo and skip-on-input. The overlay is
- * hidden from assistive tech and inert, so it never takes focus.
+ * hidden from assistive tech and holds nothing focusable.
  */
 export function Intro() {
   return (
     <>
-      {/* inert as a string: React 18 drops the boolean form with a warning. */}
-      <div
-        id="intro"
-        className="intro"
-        aria-hidden="true"
-        {...({ inert: "" } as Record<string, string>)}
-      >
+      {/* Not inert: inert elements let clicks through, and the click that
+          skips the intro must not also press whatever is underneath. It
+          holds nothing focusable, so aria-hidden is enough. */}
+      <div id="intro" className="intro" aria-hidden="true">
         <div className="intro-box">
           <span className="intro-mask">
             <span id="intro-mark" className="intro-mark font-logo">

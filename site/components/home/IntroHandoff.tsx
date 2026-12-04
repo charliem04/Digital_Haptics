@@ -41,8 +41,26 @@ export function IntroHandoff() {
 
     // Hidden by CSS, not removed: React owns the node and unmounts it on
     // the way to another page.
+    // Hold the page still until the wordmark lands: a scroll that skips
+    // the intro would otherwise fold the header name it's flying to.
+    // Lenis mounts after this effect, so catch it on the next frame.
+    let held: { start(): void } | null = null;
+    const hold = requestAnimationFrame(() => {
+      const lenis = window.__lenis;
+      if (lenis && root.dataset.intro !== "out") {
+        lenis.stop();
+        held = lenis;
+      }
+    });
+    const release = () => {
+      cancelAnimationFrame(hold);
+      held?.start();
+      held = null;
+    };
+
     const done = () => {
       root.dataset.intro = "out";
+      release();
     };
 
     const fly = (duration: number) => {
@@ -76,7 +94,10 @@ export function IntroHandoff() {
     // Past the point of no return (a slow load): CSS is already clearing it.
     if (elapsed >= FLIGHT_AT_MS) {
       timer = window.setTimeout(done, 700);
-      return () => window.clearTimeout(timer);
+      return () => {
+        window.clearTimeout(timer);
+        release();
+      };
     }
 
     const tick = (now: number) => {
@@ -95,6 +116,7 @@ export function IntroHandoff() {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, skip));
+      release();
     };
   }, []);
 

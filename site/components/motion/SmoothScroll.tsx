@@ -62,6 +62,11 @@ export function SmoothScroll() {
         duration: 1.15,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         syncTouch: false,
+        // A wheel something else already handled (the zoomed screenshot
+        // holding the page still) isn't Lenis's to scroll.
+        virtualScroll: ({ event }) => !event.defaultPrevented,
+        // A link clicked mid-glide must open the next page at its top.
+        stopInertiaOnNavigate: true,
       });
       window.__lenis = lenis;
       frame = requestAnimationFrame(tick);
@@ -95,13 +100,21 @@ export function SmoothScroll() {
   // After Next or the back button sets the scroll position, adopt it
   // instead of gliding back to where Lenis last was.
   useEffect(() => {
-    const sync = () =>
+    const sync = () => {
+      // Drop any glide now, before the next frame can write it back over
+      // the position Next or the browser just set.
+      const now = window.__lenis;
+      if (now && !now.isStopped) {
+        now.stop();
+        now.start();
+      }
       requestAnimationFrame(() => {
         const lenis = window.__lenis;
         if (!lenis) return;
         lenis.resize();
         lenis.scrollTo(window.scrollY, { immediate: true, force: true });
       });
+    };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);

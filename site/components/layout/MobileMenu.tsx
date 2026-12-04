@@ -112,6 +112,9 @@ export function MobileMenu({
       <dialog
         ref={dialog}
         id={id}
+        // The page is scroll-locked (Lenis stopped) while this is open;
+        // the sheet itself must still scroll natively (SmoothScroll).
+        data-lenis-prevent=""
         aria-label="Menu"
         onClose={() => {
           setOpen(false);
