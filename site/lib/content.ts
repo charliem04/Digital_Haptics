@@ -72,8 +72,21 @@ export function getLeadFlowSteps(): LeadFlowStep[] {
 
 /* ── Services, pricing, process ──────────────────────────────────── */
 
+/** Live services: flagged ones follow their flag, drafts show only on previews. */
 export function getServices(): Service[] {
-  return services.filter((s) => isOn(s.flag)).map(({ flag: _flag, ...s }) => s);
+  return services
+    .filter((s) => isOn(s.flag) && (IS_PREVIEW || !s.draft))
+    .map(({ flag: _flag, ...s }) => s);
+}
+
+/** Every live service except Care, which Home shows as its own band. */
+export function getCoreServices(): Service[] {
+  return getServices().filter((s) => s.slug !== "care");
+}
+
+/** Care, when this build shows it. */
+export function getCare(): Service | undefined {
+  return getService("care");
 }
 
 export function getService(slug: string): Service | undefined {

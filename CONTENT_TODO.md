@@ -62,5 +62,15 @@ What each item needs, with examples: [docs/SETUP.md §2](docs/SETUP.md). **The q
 | Blog: four guides drafted for review | `site/content/blog/*.mdx` | You: read and approve | Published in the build 2026-11-22 |
 | Trade pages: roofing, plumbing, dirt work copy | `site/data/trades.ts` | You: read and approve | Published in the build 2026-11-22 |
 
+## Trust sections (spec 2026-12-03)
+
+| Item | Where | Needed from | Status |
+|---|---|---|---|
+| Care price `[PRICE]` ("Care from [PRICE]/mo"); Care is `draft: true`, so it shows on previews only until priced | `site/data/services.ts` → `care` | You | Open |
+| Care copy: `lead`, `forWho`, FAQ and the eight inclusions | `site/data/services.ts` → `care` | You: approve or rewrite | Open |
+| Value lines per service: `problem`, `outcome`, `result` (one sentence each, drafts) | `site/data/services.ts` | You: approve or rewrite | Open |
+| Client numbers: `launched`, `leads`, `search` per client, and `shareNumbers: true` only after each client agrees | `site/data/proof.json` (docs/SETUP.md "Refreshing client numbers") | You + each client | Open |
+| PageSpeed API key for `npm run proof` (free, Google Cloud) | `site/.env.local` → `PAGESPEED_API_KEY` | You | Open: without it the script is rate-limited and Home's numbers section stays hidden |
+
 ## Coming in later phases (from PLAN.md, logged when the code lands)
 

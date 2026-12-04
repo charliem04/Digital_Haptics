@@ -81,6 +81,14 @@ export type Service = {
   addOns?: string[];
   /** One line under the price on /pricing, e.g. what comes free. */
   pricingNote?: string;
+  /** Home's value rows (spec 2026-12-03 §5.3): one sentence each. */
+  problem: string;
+  outcome: string;
+  result: string;
+  /** Not offered yet: shown only in preview builds. */
+  draft?: boolean;
+  /** Care's inclusions, listed in its band on Home. */
+  careIncludes?: string[];
 };
 
 /** One step of a process strip (PLAN §5). */

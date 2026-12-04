@@ -11,10 +11,12 @@ import {
   getCases,
   getPosts,
   getProcessSteps,
+  getCare,
+  getCoreServices,
   getProofCards,
-  getServices,
 } from "@/lib/content";
 import { ProofSection } from "@/components/home/ProofSection";
+import { ValueServices } from "@/components/home/ValueServices";
 import { Hero } from "@/components/home/Hero";
 import { GlassPane } from "@/components/ui/GlassPane";
 import { SectionHead } from "@/components/page/SectionHead";
@@ -75,7 +77,7 @@ export default function Home() {
   // Every published case (Matt included), drifting in the reel.
   const work = getCases();
   const proof = getProofCards();
-  const services = getServices();
+  const services = getCoreServices();
   const steps = getProcessSteps();
   const posts = getPosts().slice(0, 3);
   const automations = isLive("/services/automations/");
@@ -99,35 +101,10 @@ export default function Home() {
 
         {proof.length > 0 && <ProofSection cards={proof} />}
 
-        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-          <Pane id="services" className="lg:col-span-7">
-            <SectionHead
-              id="services"
-              label="Services"
-              title="What we do"
-              lede={getCombineNote()}
-            />
-            <ul className="flex flex-col border-t border-line">
-              {services.map((s) => (
-                <li key={s.slug} className="border-b border-line">
-                  <Link href={`/services/${s.slug}/`} className={ROW_LINK}>
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <h3 className="font-body text-room-step font-medium">{s.name}</h3>
-                      <span className="text-room-small text-muted">{s.short}</span>
-                      <span className="pt-1 font-body text-room-small font-medium text-amber">
-                        From {s.priceFrom} {s.priceUnit}
-                      </span>
-                    </div>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover:border-text group-hover:bg-room">
-                      <Arrow className="size-3.5" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Pane>
+        <ValueServices services={services} care={getCare()} />
 
-          <Pane id="process" className="lg:col-span-5">
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+          <Pane id="process" className="lg:col-span-12">
             <SectionHead id="process" label="Process" title="How a project runs" />
             <ol className="flex flex-col gap-6">
               {steps.map((step, i) => (
