@@ -5,11 +5,11 @@
  * reaches for a name here. That is what keeps thirty animated bands
  * reading as one system instead of thirty improvisations.
  *
- * PLAN §4.6 allows exactly four kinds of motion: a fade/rise of 8–16px
- * as content enters, the flare glow pulse, the lead-flow rows
- * sequencing in, and the button arrow nudge. No scroll-jacking, no
- * parallax on content, nothing that delays reading. All of it stops
- * under prefers-reduced-motion (useStillness + app/globals.css).
+ * PLAN §4.6 sets what may move: the entrances, glows and nudges in
+ * VISUAL_GUIDE §7, plus (owner, 2026-12-04) smooth wheel scrolling, the
+ * Home intro and the scroll-linked step lighting and read-out. No
+ * pinning, no parallax on content. All of it stops under
+ * prefers-reduced-motion (useStillness + app/globals.css).
  *
  * Every value below is a decision with a reason attached. If you change
  * one, change the reason with it.

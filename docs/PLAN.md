@@ -123,7 +123,8 @@ Specs and all interactive states are in VISUAL_GUIDE §8. The lead-flow panel st
 
 ### 4.6 Motion
 - Purposeful: the liquid, button feedback, responses to what the visitor does, and the page, text, passive and divider motion selected in `site/motion.config.ts` (VISUAL_GUIDE §7)
-- No scroll-jacking, no parallax on content, nothing that delays reading
+- Scroll motion on this site (owner, 2026-12-04; spec `docs/superpowers/specs/2026-12-04-scroll-motion-design.md`): smooth wheel and trackpad scrolling site-wide, with touch scrolling left native; Home's first-load intro (wordmark and line, only when Home opens at the top with no `#`, skippable on any input, and Home's own mobile Performance score stays at 90 or above); the "Built with AI" path lighting step by step with scroll; service lines reading out word by word; the case reel answering scroll speed
+- No pinning, no parallax on content, nothing else that delays reading. Client trades sites get none of this unless a project calls for it
 - The hero headline is the LCP element and never waits for, or is animated by, WebGL
 - Under `prefers-reduced-motion`: one composed still frame, no loop
 
