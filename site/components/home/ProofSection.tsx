@@ -77,9 +77,14 @@ function Card({ card }: { card: ProofCard }) {
 /** The score promise beside the header (spec 2026-12-04 body polish §2). */
 function Guarantee() {
   return (
-    <aside className="flex flex-col gap-2 rounded-panel border border-line bg-card p-5 lg:p-6">
+    <aside
+      aria-labelledby="proof-guarantee"
+      className="flex flex-col gap-2 rounded-panel border border-line bg-card p-5 lg:p-6"
+    >
       <span className="text-room-small text-muted">Guarantee</span>
-      <p className="font-body text-room-step font-medium">90+ on every score. 100 on SEO.</p>
+      <h3 id="proof-guarantee" className="font-body text-room-step font-medium">
+        90+ on every score. 100 on SEO.
+      </h3>
       <p className="text-room-body text-muted">
         Every site I build scores 90 or above in each PageSpeed Insights category on mobile, and 100
         for SEO. If a score slips below that, I fix it free.

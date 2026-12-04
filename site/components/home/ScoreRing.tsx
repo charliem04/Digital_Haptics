@@ -28,10 +28,14 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let frame = 0;
-    setN(0);
+    // Drop to 0 only once the ring is known to be off screen, so a ring
+    // already in view never flashes its score, then 0, then counts.
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
+        if (!entry?.isIntersecting) {
+          setN(0);
+          return;
+        }
         io.disconnect();
         const start = performance.now();
         const tick = (now: number) => {

@@ -191,7 +191,10 @@ export default function PricingPage() {
           )}
           {local?.includedWith && (
             <p className="text-room-body text-muted">
-              <Link href={`/services/${local.slug}/`} className="text-text">
+              <Link
+                href={`/services/${local.slug}/`}
+                className="text-text underline underline-offset-[5px] hover:decoration-amber"
+              >
                 {local.name}
               </Link>{" "}
               is {local.includedWith.charAt(0).toLowerCase() + local.includedWith.slice(1)}.
