@@ -1,0 +1,102 @@
+"use client";
+
+import { useEffect } from "react";
+import { ease } from "@/lib/motion";
+
+/** Matches app/motion.css (INTRO): when the line starts and how long it fills. */
+const LINE_START_MS = 550;
+const LINE_MS = 1500;
+/** When the wordmark leaves for the header logo, and how long it takes. */
+const FLIGHT_AT_MS = 2300;
+const FLIGHT_MS = 1050;
+/** A skip still lands the wordmark, just quickly. */
+const SKIP_FLIGHT_MS = 300;
+
+const expo = `cubic-bezier(${ease.expo.join(", ")})`;
+const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/**
+ * The scripted half of the Home intro (components/home/Intro.tsx):
+ * runs the counter, flies the wordmark onto the header logo, and skips
+ * to that flight on any click, key, wheel or touch. If this never runs,
+ * the CSS timing clears the overlay anyway.
+ */
+export function IntroHandoff() {
+  useEffect(() => {
+    const overlay = document.getElementById("intro");
+    const mark = document.getElementById("intro-mark");
+    const line = document.getElementById("intro-line");
+    const count = document.getElementById("intro-count");
+    const name = document.querySelector<HTMLElement>(".site-header .logo-name");
+    const root = document.documentElement;
+    // Only on a load where the pre-paint script chose to play it.
+    if (root.dataset.intro !== "on" || !overlay || !mark || !line || !count || !name) return;
+
+    // The CSS clock started when the overlay was parsed; join it there.
+    const elapsed = Number(line.getAnimations()[0]?.currentTime ?? 0);
+    const t0 = performance.now() - elapsed;
+    let frame = 0;
+    let timer = 0;
+    let flying = false;
+
+    // Hidden by CSS, not removed: React owns the node and unmounts it on
+    // the way to another page.
+    const done = () => {
+      root.dataset.intro = "out";
+    };
+
+    const fly = (duration: number) => {
+      if (flying) return;
+      flying = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      count.textContent = "100";
+      root.dataset.intro = "flight";
+      const from = mark.getBoundingClientRect();
+      const to = name.getBoundingClientRect();
+      const scale =
+        parseFloat(getComputedStyle(name).fontSize) / parseFloat(getComputedStyle(mark).fontSize);
+      // Left edges meet; vertical centres meet (the two have different line boxes).
+      const dx = to.left - from.left;
+      const dy = to.top + to.height / 2 - (from.top + (from.height * scale) / 2);
+      mark
+        .animate(
+          [
+            { transform: "none", color: getComputedStyle(mark).color },
+            {
+              transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
+              color: getComputedStyle(name).color,
+            },
+          ],
+          { duration, easing: expo, fill: "forwards" }
+        )
+        .finished.then(done, done);
+    };
+
+    // Past the point of no return (a slow load): CSS is already clearing it.
+    if (elapsed >= FLIGHT_AT_MS) {
+      timer = window.setTimeout(done, 700);
+      return () => window.clearTimeout(timer);
+    }
+
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - t0 - LINE_START_MS) / LINE_MS));
+      count.textContent = String(Math.round(inOut(p) * 100)).padStart(3, "0");
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    timer = window.setTimeout(() => fly(FLIGHT_MS), FLIGHT_AT_MS - elapsed);
+
+    const skip = () => fly(SKIP_FLIGHT_MS);
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, skip, { passive: true, once: true }));
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, skip));
+    };
+  }, []);
+
+  return null;
+}

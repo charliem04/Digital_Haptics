@@ -10,6 +10,7 @@ import { ProofSection } from "@/components/home/ProofSection";
 import { ValueServices } from "@/components/home/ValueServices";
 import { BuiltSection } from "@/components/home/BuiltSection";
 import { Hero } from "@/components/home/Hero";
+import { Intro } from "@/components/home/Intro";
 import { GlassPane } from "@/components/ui/GlassPane";
 import { SectionHead } from "@/components/page/SectionHead";
 import { MoreLink } from "@/components/MoreLink";
@@ -71,6 +72,7 @@ export default function Home() {
 
   return (
     <>
+      <Intro />
       <Hero />
 
       <div className="page-x relative z-10 flex flex-col gap-6 pb-40 pt-room-section-sm lg:gap-8 lg:pb-[clamp(200px,28vh,320px)] lg:pt-room-section">
