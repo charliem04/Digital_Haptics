@@ -81,39 +81,40 @@ function Seal({ figure, label }: { figure: string; label: string }) {
     <div className="flex flex-col items-center gap-1.5">
       <div className="relative size-[4.5rem]">
         <svg viewBox="0 0 64 64" className="size-full" aria-hidden>
-          <circle cx="32" cy="32" r="27" fill="rgb(var(--on-amber) / 0.08)" />
+          <circle cx="32" cy="32" r="27" fill="rgb(var(--amber) / 0.05)" />
           <circle cx="32" cy="32" r="27" fill="none" strokeWidth="5" stroke={BAND_COLOR.green} />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center font-body text-room-step font-medium tabular-nums">
           {figure}
         </span>
       </div>
-      <span className="text-room-caption text-on-amber/80">{label}</span>
+      <span className="text-room-caption text-muted">{label}</span>
     </div>
   );
 }
 
 /**
  * The score promise beside the header (spec 2026-12-04 body polish §2):
- * oxblood, so it reads as the one claim on the page, with two badges
- * that say it before the sentence does.
+ * white with an oxblood light tracing its border (.trace-border), so it
+ * reads as the one claim on the page, with two badges that say it
+ * before the sentence does.
  */
 function Guarantee() {
   return (
     <aside
       aria-labelledby="proof-guarantee"
-      className="flex flex-col gap-5 rounded-panel bg-amber p-5 text-on-amber sm:flex-row sm:items-center lg:p-6"
+      className="trace-border flex flex-col gap-5 rounded-panel bg-card p-5 text-text sm:flex-row sm:items-center lg:p-6"
     >
       <div className="flex shrink-0 gap-4" aria-hidden>
         <Seal figure="90+" label="Every score" />
         <Seal figure="100" label="SEO" />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-room-small text-on-amber/80">Our guarantee</span>
+        <span className="text-room-small font-medium text-amber">Our guarantee</span>
         <h3 id="proof-guarantee" className="font-body text-room-step font-medium">
           90+ on every score. 100 on SEO. Or I fix it free.
         </h3>
-        <p className="text-room-small text-on-amber/85">
+        <p className="text-room-small text-muted">
           Every site I build scores 90 or above in each PageSpeed Insights category on mobile, and
           100 for SEO. If a score slips below that, I fix it at no charge.
         </p>

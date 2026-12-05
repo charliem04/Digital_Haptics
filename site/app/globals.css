@@ -379,3 +379,57 @@ html[data-perf-off~="blur"] *::backdrop {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* ── TRACE BORDER ────────────────────────────────────────────────────
+   An oxblood light running round a card's edge, over a soft oxblood
+   glow (the proof guarantee, owner's request 2026-12-04). ::before is
+   the travelling light, masked to a ring. With reduced motion the light
+   holds still. */
+@property --trace {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.trace-border {
+  position: relative;
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgb(var(--amber) / 0.22),
+    0 0 18px 2px rgb(var(--amber) / 0.22),
+    0 0 42px 6px rgb(var(--amber) / 0.12);
+}
+.trace-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--trace),
+    rgb(var(--amber) / 0) 0deg,
+    rgb(var(--amber) / 0) 150deg,
+    rgb(var(--amber) / 0.55) 260deg,
+    rgb(var(--amber)) 340deg,
+    rgb(var(--amber-hover)) 352deg,
+    rgb(var(--amber) / 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: trace-spin 4.5s linear infinite;
+}
+@keyframes trace-spin {
+  to {
+    --trace: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trace-border::before {
+    animation: none;
+  }
+}
