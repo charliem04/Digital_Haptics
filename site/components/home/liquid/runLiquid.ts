@@ -1,6 +1,6 @@
 import { LiquidEngine, yieldToPage } from "./engine";
 import { createLoop } from "./liquidLoop";
-import { LOOK, pickSettings, type LiquidRecolor } from "./params";
+import { LOOK, pickSettings, type LiquidRecolor, type LiquidVeil } from "./params";
 import { LIQUID_STATS_EVENT, perfFlags } from "@/lib/perf";
 
 /**
@@ -23,11 +23,13 @@ export async function runLiquid(
   openings: Element[],
   events: LiquidEvents,
   /** DEV ONLY palette preview. */
-  recolor?: LiquidRecolor
+  recolor?: LiquidRecolor,
+  /** The inner pages' veil (PageLiquid). */
+  veil?: LiquidVeil
 ): Promise<() => void> {
   const phone = window.matchMedia("(max-width: 640px)").matches;
   const overrides = perfFlags()?.liquid ?? {};
-  const settings = pickSettings(phone, overrides);
+  const settings = pickSettings(phone, overrides, veil ?? null);
   const engine = await LiquidEngine.create(canvas, settings);
   if (recolor) engine.retune({ look: { ...LOOK, ...recolor.look }, settings, ramp: recolor.ramp });
   if (overrides.stats) engine.enableGpuTimer();

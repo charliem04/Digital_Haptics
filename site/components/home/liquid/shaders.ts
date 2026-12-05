@@ -251,6 +251,7 @@ uniform vec2 uSceneSize;   // texels
 uniform float uGrain;
 uniform float uGrainSize;  // device px
 uniform float uGrainSeed;
+uniform vec4 uVeil;        // page colour and how much of it lies over the liquid
 
 varying vec2 vUv;
 
@@ -320,6 +321,10 @@ void main() {
   // With grain off, a one-step dither still breaks up banding.
   float dither = (hash(gl_FragCoord.xy + 3.3) + hash(gl_FragCoord.xy + 9.1) - 1.0) / 255.0;
   color += dither * step(uGrain, 0.001);
+
+  // The inner pages' veil (PageLiquid), last, as the CSS layer it
+  // replaces sat over the grain too.
+  color = mix(color, uVeil.rgb, uVeil.a);
 
   gl_FragColor = vec4(color, 1.0);
 }

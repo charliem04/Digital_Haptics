@@ -17,6 +17,12 @@ export const PAGE_LIQUID_DIM = 0.75;
  *  text still reads 5.06:1 over it (70% gave 4.43, under AA), so the
  *  inner pages' headings and leads stay readable.
  *
+ *  The veil is mixed in by the liquid's own final pass (and laid over
+ *  the poster in CSS), not a layer of its own: one full-screen layer
+ *  fewer to composite on every frame. Behind it the liquid draws at 1x
+ *  with a quarter of Home's scene, since the veil hides fine detail
+ *  (perf Phase 3, docs/perf/PHASE3.md).
+ *
  *  Fixed behind everything (z-index -10). It marks itself as a liquid
  *  opening, so the liquid runs for as long as the page is open.
  * ════════════════════════════════════════════════════════════════════
@@ -24,11 +30,7 @@ export const PAGE_LIQUID_DIM = 0.75;
 export function PageLiquid() {
   return (
     <div aria-hidden data-liquid-opening className="pointer-events-none fixed inset-0 -z-10">
-      <LiquidBackdrop />
-      <div
-        className="absolute inset-0"
-        style={{ backgroundColor: `rgb(var(--room) / ${PAGE_LIQUID_DIM})` }}
-      />
+      <LiquidBackdrop veil={PAGE_LIQUID_DIM} />
     </div>
   );
 }
