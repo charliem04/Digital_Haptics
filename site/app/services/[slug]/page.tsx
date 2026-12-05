@@ -109,7 +109,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               {s.addOns.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-4 rounded-field border border-dashed border-text/[0.2] p-4 text-body"
+                  className="flex items-start gap-4 rounded-field border border-dashed border-text/[0.2] bg-card p-4 text-body"
                 >
                   <span aria-hidden className="font-medium text-amber">
                     +

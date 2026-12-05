@@ -62,7 +62,7 @@ function WorkThumb({ c }: { c: CaseStudy }) {
             {c.location ? `${c.trade} · ${c.location}` : c.trade}
           </span>
         </span>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover:border-text">
+        <span className="arrow-circle size-9">
           <Arrow className="size-3" />
           <span className="sr-only">Read the {c.client} case study</span>
         </span>
@@ -123,7 +123,7 @@ function ServicePane({ s, index, work }: { s: Service; index: number; work: Case
               {s.included.map((item, i) => (
                 <li
                   key={item}
-                  className="flex items-start gap-4 rounded-field border border-text/[0.14] p-4"
+                  className="flex items-start gap-4 rounded-field border border-text/[0.14] bg-card p-4"
                 >
                   <span className="font-body text-room-small font-medium text-amber">
                     {pad2(i + 1)}
@@ -141,7 +141,7 @@ function ServicePane({ s, index, work }: { s: Service; index: number; work: Case
                 {s.addOns.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-4 rounded-field border border-dashed border-text/[0.2] p-4"
+                    className="flex items-start gap-4 rounded-field border border-dashed border-text/[0.2] bg-card p-4"
                   >
                     <span aria-hidden className="font-body text-room-small font-medium text-amber">
                       +
@@ -193,7 +193,7 @@ export default function ServicesPage() {
               <li key={s.slug}>
                 <a
                   href={`#svc-${s.slug}`}
-                  className="inline-flex min-h-touch items-center rounded-control border border-line px-4 font-body text-room-small text-text no-underline transition-colors duration-[160ms] hover:border-text active:translate-y-px"
+                  className="inline-flex min-h-touch items-center rounded-control border border-line bg-card px-4 font-body text-room-small text-text no-underline transition-colors duration-[160ms] hover:border-amber hover:bg-amber hover:text-on-amber focus-visible:border-amber focus-visible:bg-amber focus-visible:text-on-amber active:translate-y-px"
                 >
                   {s.name}
                 </a>
@@ -226,7 +226,7 @@ export default function ServicesPage() {
                     <span className="font-body text-room-step font-medium">
                       Websites for {t.audience}
                     </span>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover:border-text">
+                    <span className="arrow-circle size-10">
                       <Arrow className="size-3.5" />
                     </span>
                   </Link>

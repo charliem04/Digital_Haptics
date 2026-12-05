@@ -23,7 +23,7 @@ export function ServiceCard({
     <Panel
       as={Link}
       href={`/services/${service.slug}/`}
-      fill="clear"
+      fill="card"
       widget
       className={cn(
         "block h-full no-underline text-text",

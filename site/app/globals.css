@@ -156,6 +156,21 @@ a {
   }
 }
 
+/* ── ARROW CIRCLE ────────────────────────────────────────────────────
+   The round arrow button at the end of a card or row (owner's request,
+   2026-12-04): white at rest, oxblood with a cream arrow while its link
+   is hovered, focused or pressed. Size it with size-9/10/12 where used. */
+@layer components {
+  .arrow-circle {
+    @apply flex shrink-0 items-center justify-center rounded-control border border-line bg-card text-text transition-colors duration-[160ms];
+  }
+  a:hover .arrow-circle,
+  a:focus-visible .arrow-circle,
+  a:active .arrow-circle {
+    @apply border-amber bg-amber text-on-amber;
+  }
+}
+
 /* ── HEADER ──────────────────────────────────────────────────────────
    Sticky "islands" header (components/layout/Header.tsx). Its box stays
    80px tall in every state, so the page never shifts; only the bar

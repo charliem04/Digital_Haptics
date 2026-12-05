@@ -152,6 +152,34 @@ html[data-motion-text="words"] p[data-mt-state="in"] {
 }
 
 /* sweep */
+/* A mask paints only inside the element's box, so descenders and
+   accents that hang past a tight line-height (g, y, p, É) were cut off
+   until the reveal settled and the mask came off. Pad the box while the
+   mask is on, and cancel the padding with an equal negative margin, so
+   the glyphs sit inside the mask and nothing moves. Only the bottom edge,
+   where the clipping shows, and never on an element that sets its own
+   bottom padding or margin (that would shift it while the mask is on). */
+html[data-motion-text="sweep"]
+  :is([data-mt-state], [data-wt="in"]):not(
+    [class^="p-"],
+    [class*=" p-"],
+    [class*=":p-"],
+    [class^="py-"],
+    [class*=" py-"],
+    [class*=":py-"],
+    [class^="pb-"],
+    [class*=" pb-"],
+    [class*=":pb-"],
+    [class^="mb-"],
+    [class*=" mb-"],
+    [class*=":mb-"],
+    [class^="my-"],
+    [class*=" my-"],
+    [class*=":my-"]
+  ) {
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
 html[data-motion-text="sweep"] [data-mt-state] {
   -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
   mask-image: linear-gradient(90deg, #000 42%, transparent 58%);

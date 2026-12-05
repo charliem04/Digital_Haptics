@@ -4,6 +4,7 @@ import { SectionHead } from "@/components/page/SectionHead";
 import { formatDate } from "@/components/page/PostCard";
 import { MoreLink } from "@/components/MoreLink";
 import { leadsPeriod, monthYear, searchPeriod } from "@/lib/proof";
+import { BAND_COLOR } from "@/lib/score";
 import { ScoreRing } from "./ScoreRing";
 
 /**
@@ -74,21 +75,49 @@ function Card({ card }: { card: ProofCard }) {
   );
 }
 
-/** The score promise beside the header (spec 2026-12-04 body polish §2). */
+/** A full green ring with a figure in it, like a PageSpeed badge. */
+function Seal({ figure, label }: { figure: string; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="relative size-[4.5rem]">
+        <svg viewBox="0 0 64 64" className="size-full" aria-hidden>
+          <circle cx="32" cy="32" r="27" fill="rgb(var(--on-amber) / 0.08)" />
+          <circle cx="32" cy="32" r="27" fill="none" strokeWidth="5" stroke={BAND_COLOR.green} />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-body text-room-step font-medium tabular-nums">
+          {figure}
+        </span>
+      </div>
+      <span className="text-room-caption text-on-amber/80">{label}</span>
+    </div>
+  );
+}
+
+/**
+ * The score promise beside the header (spec 2026-12-04 body polish §2):
+ * oxblood, so it reads as the one claim on the page, with two badges
+ * that say it before the sentence does.
+ */
 function Guarantee() {
   return (
     <aside
       aria-labelledby="proof-guarantee"
-      className="flex flex-col gap-2 rounded-panel border border-line bg-card p-5 lg:p-6"
+      className="flex flex-col gap-5 rounded-panel bg-amber p-5 text-on-amber sm:flex-row sm:items-center lg:p-6"
     >
-      <span className="text-room-small text-muted">Guarantee</span>
-      <h3 id="proof-guarantee" className="font-body text-room-step font-medium">
-        90+ on every score. 100 on SEO.
-      </h3>
-      <p className="text-room-body text-muted">
-        Every site I build scores 90 or above in each PageSpeed Insights category on mobile, and 100
-        for SEO. If a score slips below that, I fix it free.
-      </p>
+      <div className="flex shrink-0 gap-4" aria-hidden>
+        <Seal figure="90+" label="Every score" />
+        <Seal figure="100" label="SEO" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-room-small text-on-amber/80">Our guarantee</span>
+        <h3 id="proof-guarantee" className="font-body text-room-step font-medium">
+          90+ on every score. 100 on SEO. Or I fix it free.
+        </h3>
+        <p className="text-room-small text-on-amber/85">
+          Every site I build scores 90 or above in each PageSpeed Insights category on mobile, and
+          100 for SEO. If a score slips below that, I fix it at no charge.
+        </p>
+      </div>
     </aside>
   );
 }
@@ -97,7 +126,7 @@ export function ProofSection({ cards }: { cards: ProofCard[] }) {
   if (cards.length === 0) return null;
   return (
     <PagePane labelledBy="proof-numbers">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-end">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:items-end lg:gap-10">
         <SectionHead
           id="proof-numbers"
           label="Measured, not claimed"

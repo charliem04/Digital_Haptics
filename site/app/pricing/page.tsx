@@ -100,7 +100,7 @@ export default function PricingPage() {
                       return (
                         <li key={s.slug}>
                           <Panel
-                            fill={lead ? "raised" : "clear"}
+                            fill={lead ? "raised" : "card"}
                             widget
                             hover={lead}
                             className={cn(
@@ -214,7 +214,7 @@ export default function PricingPage() {
               {getQuoteFactors().map((f, i) => (
                 <li key={f}>
                   <Panel
-                    fill="clear"
+                    fill="card"
                     className="h-full rounded-panel border border-text/[0.14]"
                     innerClassName="flex h-full flex-col gap-3 p-6"
                   >

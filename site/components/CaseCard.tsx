@@ -107,7 +107,7 @@ export function CaseCard({
           <p className="min-w-0 truncate font-body text-room-small font-medium text-amber">
             {result}
           </p>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover/panel:border-amber group-hover/panel:bg-amber group-hover/panel:text-on-amber">
+          <span className="arrow-circle size-10">
             <Arrow className="size-3.5" />
             <span className="sr-only">Read the case study</span>
           </span>
