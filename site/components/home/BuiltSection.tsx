@@ -3,6 +3,7 @@ import { pad2 } from "@/lib/cn";
 import { PagePane } from "@/components/page/PagePane";
 import { SectionHead } from "@/components/page/SectionHead";
 import { MoreLink } from "@/components/MoreLink";
+import { ToolLogo } from "@/components/ui/ToolLogo";
 
 /**
  * "Built with AI, checked like engineering" (spec 2026-12-03 §5.4).
@@ -30,8 +31,14 @@ export function ToolCards() {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {tools.map((t) => (
-        <li key={t.name} className="flex flex-col gap-2 rounded-panel border border-line p-5">
-          <h3 className="font-body text-room-step font-medium">{t.name}</h3>
+        <li
+          key={t.name}
+          className="flex flex-col gap-2 rounded-panel border border-line bg-card p-5"
+        >
+          <h3 className="flex items-center gap-2.5 font-body text-room-step font-medium">
+            <ToolLogo name={t.logo} className="size-5 shrink-0" />
+            {t.name}
+          </h3>
           <p className="text-room-small text-muted">{t.body}</p>
         </li>
       ))}
@@ -71,7 +78,7 @@ export function BuiltSection() {
           {checks.map((c) => (
             <li
               key={c.name}
-              className="inline-flex min-h-touch items-center gap-2 rounded-control border border-line px-4 font-body text-room-small text-text"
+              className="inline-flex min-h-touch items-center gap-2 rounded-control border border-line bg-card px-4 font-body text-room-small text-text"
             >
               <Tick />
               {c.name}

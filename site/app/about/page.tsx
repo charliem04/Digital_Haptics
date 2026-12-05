@@ -81,7 +81,7 @@ export default function AboutPage() {
             <ol className="grid gap-4 sm:grid-cols-2">
               {about.principles.map((p, i) => (
                 <li key={p}>
-                  <div className="flex h-full flex-col gap-3 rounded-panel border border-text/[0.14] p-6">
+                  <div className="flex h-full flex-col gap-3 rounded-panel border border-text/[0.14] bg-card p-6">
                     <p className="font-body text-[2rem] font-medium leading-none text-amber">
                       {pad2(i + 1)}
                     </p>

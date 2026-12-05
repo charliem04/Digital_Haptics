@@ -4,6 +4,7 @@ import { SectionHead } from "@/components/page/SectionHead";
 import { formatDate } from "@/components/page/PostCard";
 import { MoreLink } from "@/components/MoreLink";
 import { leadsPeriod, monthYear, searchPeriod } from "@/lib/proof";
+import { BAND_COLOR } from "@/lib/score";
 import { ScoreRing } from "./ScoreRing";
 
 /**
@@ -28,7 +29,7 @@ function Figure({ label, value, period }: { label: string; value: string; period
 function Card({ card }: { card: ProofCard }) {
   const { pagespeed: ps } = card;
   return (
-    <li className="flex flex-col gap-6 rounded-panel border border-line p-5 lg:p-6">
+    <li className="flex flex-col gap-6 rounded-panel border border-line bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
         <h3 className="font-body text-room-step font-medium">{card.client}</h3>
         <p className="text-room-small text-muted">
@@ -74,16 +75,67 @@ function Card({ card }: { card: ProofCard }) {
   );
 }
 
+/** A full green ring with a figure in it, like a PageSpeed badge. */
+function Seal({ figure, label }: { figure: string; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="relative size-[4.5rem]">
+        <svg viewBox="0 0 64 64" className="size-full" aria-hidden>
+          <circle cx="32" cy="32" r="27" fill="rgb(var(--amber) / 0.05)" />
+          <circle cx="32" cy="32" r="27" fill="none" strokeWidth="5" stroke={BAND_COLOR.green} />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-body text-room-step font-medium tabular-nums">
+          {figure}
+        </span>
+      </div>
+      <span className="text-room-caption text-muted">{label}</span>
+    </div>
+  );
+}
+
+/**
+ * The score promise beside the header (spec 2026-12-04 body polish §2):
+ * white with an oxblood light tracing its border (.trace-border), so it
+ * reads as the one claim on the page, with two badges that say it
+ * before the sentence does.
+ */
+function Guarantee() {
+  return (
+    <aside
+      aria-labelledby="proof-guarantee"
+      className="trace-border flex flex-col gap-5 rounded-panel p-5 text-text sm:flex-row sm:items-center lg:p-6"
+    >
+      <div className="flex shrink-0 gap-4" aria-hidden>
+        <Seal figure="90+" label="Every score" />
+        <Seal figure="100" label="SEO" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-room-small font-medium text-amber">Our guarantee</span>
+        <h3 id="proof-guarantee" className="font-body text-room-step font-medium">
+          90+ on every score. 100 on SEO. Or I fix it free.
+        </h3>
+        <p className="text-room-small text-muted">
+          Every site I build scores 90 or above in each PageSpeed Insights category on mobile, and
+          100 for SEO. If a score slips below that, I fix it at no charge.
+        </p>
+      </div>
+    </aside>
+  );
+}
+
 export function ProofSection({ cards }: { cards: ProofCard[] }) {
   if (cards.length === 0) return null;
   return (
     <PagePane labelledBy="proof-numbers">
-      <SectionHead
-        id="proof-numbers"
-        label="Measured, not claimed"
-        title="Live client sites, real numbers"
-        lede="Speed scores from Google PageSpeed Insights, mobile. Leads counted from each site's own form since launch. Search figures from Google Search Console, shared with the client's permission."
-      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:items-end lg:gap-10">
+        <SectionHead
+          id="proof-numbers"
+          label="Measured, not claimed"
+          title="Live client sites, real numbers"
+          lede="Speed scores from Google PageSpeed Insights, mobile. Leads counted from each site's own form since launch. Search figures from Google Search Console, shared with the client's permission."
+        />
+        <Guarantee />
+      </div>
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {cards.map((c) => (
           <Card key={c.slug} card={c} />

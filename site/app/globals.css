@@ -13,6 +13,7 @@
 :root {
   --room: 242 236 226; /* #F2ECE2  page ground, header, input fill */
   --surface: 226 213 192; /* #E2D5C0  alternate sections, form, footer */
+  --card: 255 255 255; /* #FFFFFF  solid cards (body polish 2026-12-04) */
   --raised: 211 194 166; /* #D3C2A6  cards, disabled fills */
   --line: 166 149 123; /* #A6957B  decorative dividers only */
   --text: 21 16 12; /* #15100C  headings, body, focus ring */
@@ -28,6 +29,7 @@
 .on-liquid {
   --room: 42 18 21; /* #2A1215 */
   --surface: 53 23 27; /* #35171B */
+  --card: 53 23 27; /* = surface: no white cards in the dark liquid */
   --raised: 67 32 39; /* #432027 */
   --line: 99 56 64; /* #633840 */
   --text: 246 238 228; /* #F6EEE4 */
@@ -151,6 +153,21 @@ a {
 @layer components {
   .page-x {
     @apply mx-auto w-full max-w-page px-gutter-sm lg:px-gutter;
+  }
+}
+
+/* ── ARROW CIRCLE ────────────────────────────────────────────────────
+   The round arrow button at the end of a card or row (owner's request,
+   2026-12-04): white at rest, oxblood with a cream arrow while its link
+   is hovered, focused or pressed. Size it with size-9/10/12 where used. */
+@layer components {
+  .arrow-circle {
+    @apply flex shrink-0 items-center justify-center rounded-control border border-line bg-card text-text transition-colors duration-[160ms];
+  }
+  a:hover .arrow-circle,
+  a:focus-visible .arrow-circle,
+  a:active .arrow-circle {
+    @apply border-amber bg-amber text-on-amber;
   }
 }
 
@@ -361,4 +378,45 @@ html[data-perf-off~="blur"] *,
 html[data-perf-off~="blur"] *::backdrop {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* ── TRACE BORDER ────────────────────────────────────────────────────
+   An oxblood light running round a card's edge, over a soft oxblood
+   glow (the proof guarantee, owner's request 2026-12-04). The light is
+   the card's own border, painted with a turning conic gradient under a
+   white padding-box fill, so it follows the squircle corners exactly.
+   With reduced motion the light holds still. */
+@property --trace {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.trace-border {
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(rgb(var(--card)), rgb(var(--card))) padding-box,
+    conic-gradient(
+        from var(--trace),
+        rgb(var(--amber) / 0.2) 0deg,
+        rgb(var(--amber) / 0.2) 150deg,
+        rgb(var(--amber) / 0.6) 260deg,
+        rgb(var(--amber)) 340deg,
+        rgb(var(--amber-hover)) 352deg,
+        rgb(var(--amber) / 0.2) 360deg
+      )
+      border-box;
+  box-shadow:
+    0 0 18px 2px rgb(var(--amber) / 0.22),
+    0 0 42px 6px rgb(var(--amber) / 0.12);
+  animation: trace-spin 4.5s linear infinite;
+}
+@keyframes trace-spin {
+  to {
+    --trace: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trace-border {
+    animation: none;
+  }
 }

@@ -277,7 +277,7 @@ function MenuLink({
       <span className="flex-1 text-[1.75rem] font-medium leading-tight tracking-[-0.01em]">
         {children}
       </span>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover:border-text group-data-[section]:border-amber group-data-[section]:bg-amber group-data-[section]:text-on-amber">
+      <span className="arrow-circle size-10 group-data-[section]:border-amber group-data-[section]:bg-amber group-data-[section]:text-on-amber">
         <Arrow className="size-3.5" />
       </span>
     </Link>

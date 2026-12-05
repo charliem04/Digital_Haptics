@@ -52,7 +52,7 @@ export default function TradePage({ params }: { params: { slug: string } }) {
           <ul className="grid gap-4 md:grid-cols-2 lg:gap-6">
             {t.needs.map((n) => (
               <li key={n.title} className="flex">
-                <div className="flex w-full flex-col gap-3 rounded-panel border border-text/[0.14] p-6 lg:p-8">
+                <div className="flex w-full flex-col gap-3 rounded-panel border border-text/[0.14] bg-card p-6 lg:p-8">
                   <h3 className="font-body text-room-card font-medium">{n.title}</h3>
                   <p className="text-room-body text-muted">{n.body}</p>
                 </div>

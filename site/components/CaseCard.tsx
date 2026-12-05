@@ -94,7 +94,7 @@ export function CaseCard({
       {/* Fixed rows, so cards side by side line up: the category on one
           line, the name in a two-line slot, and the key result with the
           arrow pinned to the bottom. */}
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      <div className="flex flex-1 flex-col gap-4 bg-card p-5">
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="truncate font-body text-room-small text-muted">
             {location ? `${trade} · ${location}` : trade}
@@ -107,7 +107,7 @@ export function CaseCard({
           <p className="min-w-0 truncate font-body text-room-small font-medium text-amber">
             {result}
           </p>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover/panel:border-text group-hover/panel:bg-room">
+          <span className="arrow-circle size-10">
             <Arrow className="size-3.5" />
             <span className="sr-only">Read the case study</span>
           </span>
