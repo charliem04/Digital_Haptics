@@ -103,7 +103,7 @@ function Guarantee() {
   return (
     <aside
       aria-labelledby="proof-guarantee"
-      className="trace-border flex flex-col gap-5 rounded-panel bg-card p-5 text-text sm:flex-row sm:items-center lg:p-6"
+      className="trace-border flex flex-col gap-5 rounded-panel p-5 text-text sm:flex-row sm:items-center lg:p-6"
     >
       <div className="flex shrink-0 gap-4" aria-hidden>
         <Seal figure="90+" label="Every score" />
