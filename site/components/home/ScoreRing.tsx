@@ -98,7 +98,10 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
         const timing = { duration: DURATION };
         animations = [
           arc.animate(
-            [{ strokeDashoffset: String(offsetFor(0)) }, { strokeDashoffset: String(offsetFor(v)) }],
+            [
+              { strokeDashoffset: String(offsetFor(0)) },
+              { strokeDashoffset: String(offsetFor(v)) },
+            ],
             { ...timing, easing: EASE_OUT_CUBIC }
           ),
           arc.animate(bandKeyframes(v), { ...timing, easing: "linear" }),

@@ -23,7 +23,17 @@
  * ════════════════════════════════════════════════════════════════════
  */
 
-export const PERF_LAYERS = ["liquid", "motion", "trim", "glow", "blur", "reel", "nav", "squircle", "shadow"] as const;
+export const PERF_LAYERS = [
+  "liquid",
+  "motion",
+  "trim",
+  "glow",
+  "blur",
+  "reel",
+  "nav",
+  "squircle",
+  "shadow",
+] as const;
 export type PerfLayer = (typeof PERF_LAYERS)[number];
 
 /** Per-visit overrides for the liquid renderer. Unset keeps the default. */
