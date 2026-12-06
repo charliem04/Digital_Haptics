@@ -228,7 +228,14 @@ function originsInBuild(dir = "out") {
         continue;
       }
       if (!/\.(html|js|css|json|txt|xml)$/.test(name)) continue;
-      const text = readFileSync(p, "utf8");
+      // Next streams page data as a run of self.__next_f.push([1,"…"])
+      // scripts and cuts it wherever the byte count falls, sometimes
+      // mid-URL ("https://digitalhaptics.de" + "v/apple-touch-icon.png").
+      // Stitch the pieces back together so a cut URL reads whole.
+      const text = readFileSync(p, "utf8").replace(
+        /"\]\)<\/script><script>self\.__next_f\.push\(\[1,"/g,
+        ""
+      );
       for (const m of text.matchAll(/https:\/\/[a-zA-Z0-9.-]+[a-zA-Z0-9]/g)) {
         const o = origin(m[0]);
         if (o && !found.has(o))
