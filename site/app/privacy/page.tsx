@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  *    · intake form → Worker → D1; lead email via Resend
  *    · Turnstile (Cloudflare) on forms
  *    · conversion counts into Workers Analytics Engine (no identifiers)
- *    · Cal.com only once an event URL is set (click to load)
+ *    · Cal.com only once an event URL is set (loads on /start/)
  *    · 🚩 FEATURE_AUTOMATIONS only: SMS and the lead webhook
  *  If something is added or switched on, add it here.
  *
@@ -80,9 +80,9 @@ export default function PrivacyPage() {
         </li>
         {calUrl && (
           <li>
-            <strong>{schedulerName()}</strong> runs the booking calendar, which loads only if you
-            choose to open it. What you enter there is handled under {schedulerName()}&rsquo;s own
-            privacy policy.
+            <strong>{schedulerName()}</strong> runs the booking calendar on the Start a Project
+            page. It loads with that page and may set its own cookies. What you enter there is
+            handled under {schedulerName()}&rsquo;s own privacy policy.
           </li>
         )}
         {flags.automations && (

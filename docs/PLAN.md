@@ -172,7 +172,7 @@ Guides and service area are no longer on Home; they live at `/blog/` and `/areas
 ### Start a Project `/start`
 - Short "how it works" strip (3 steps)
 - **Intake form:** name, business name, trade (select), phone, email, current website (optional), services interested in (checkboxes: Web Design / Local SEO; **flag on:** adds Automations), timeline (select), budget range (select, optional), message. Turnstile. Clear inline validation.
-- **Or book a call:** Cal.com embed
+- **Or book a call:** Cal.com embed, loaded with the page (owner, 2026-12-06: no click-to-load button and no site-wide cookie banner; a one-line note under the calendar and /privacy/ name Cal.com and its cookies)
 - FAQ accordion
 - **Flag on only:** SMS consent checkbox and consent language
 - On success, redirect to `/start/thanks`

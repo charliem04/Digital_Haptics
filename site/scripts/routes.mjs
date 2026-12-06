@@ -200,9 +200,8 @@ counted once per page, not once per occurrence.
 ${scripted} controls on this site are buttons rather than links. They do not
 navigate — they act on the page the visitor is already on:
 
-- the **mobile menu** toggle
+- the **site menu** toggle
 - the **work filter chips**
-- the **"load the calendar"** button on /start/
 - **form submit** buttons, which post to the intake endpoint rather than
   to a URL
 

@@ -389,7 +389,7 @@ Each has a default. Reply "approved" to take all defaults, or name the ones to c
 |---|---|---|
 | D1 | **Revised 2026-11-03 → Worker with static assets** (see below). Original: intake endpoint: **Pages Functions** (same-origin, per-environment D1 and flags, no cron) or the **standalone Worker** the template uses (has cron retries; needs CORS allow-list and flags set in two places)? | **Pages Functions**, port the relay's code and tests, retries via a later cron Worker if needed |
 | D2 | Custom conversion events, since Cloudflare Web Analytics can't record them: (a) post them to our own endpoint into Workers Analytics Engine; (b) add a cookieless tool such as Plausible; (c) pageviews only. | **(a)** own endpoint → Analytics Engine, with an `// OPEN:` comment |
-| D3 | Cookie banner: drop it (CF Web Analytics is cookieless; Cal.com sits behind a click-to-load facade) or keep it? | **Drop it**, keep the facade |
+| D3 | Cookie banner: drop it (CF Web Analytics is cookieless; Cal.com sits behind a click-to-load facade) or keep it? | **Drop it**, keep the facade. Facade later removed (owner, 2026-12-06): the calendar loads with /start/, and /privacy/ says so |
 | D4 | Flare node shape: circle (mockup) or square (zero-radius rule)? | **Circle**, documented exception |
 | D5 | Form error styling: in-palette (ink text + signal bar + `ERROR —` prefix) or add a red token? | **In-palette** |
 | D6 | `LICENSE` (MIT, from the template): remove (all rights reserved) or keep? | **Remove** |
