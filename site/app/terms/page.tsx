@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/site.config";
 import { isIndexable } from "@/lib/routes";
-import { robotsFor } from "@/lib/meta";
+import { pageMetadata, robotsFor } from "@/lib/meta";
 import { LegalPage } from "../legal";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: "Terms for using digitalhaptics.dev.",
+  // pageMetadata gives the page its own canonical and og:url; without it
+  // both fell back to the root layout's, which point at the homepage.
+  ...pageMetadata({
+    title: "Terms of Service",
+    description: "Terms for using digitalhaptics.dev.",
+    path: "/terms/",
+  }),
   robots: robotsFor(isIndexable("/terms/")),
 };
 
