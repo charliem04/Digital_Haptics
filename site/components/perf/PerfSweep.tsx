@@ -30,6 +30,7 @@ const VARIANTS: { label: string; query: string }[] = [
   // Phase 3: what the liquid cost before (the inner pages' veiled liquid
   // drew at Home's full size), and smaller ray-march scenes.
   { label: "full-size liquid", query: "dpr=2&px=3000000&scene=520000" },
+  { label: "pause on scroll", query: "scrollpause" },
   { label: "scene 200k", query: "scene=200000" },
   { label: "scene 130k", query: "scene=130000" },
   { label: "no motion extras", query: "off=motion,trim,glow,reel" },

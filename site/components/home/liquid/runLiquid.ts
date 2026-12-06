@@ -2,6 +2,7 @@ import { LiquidEngine, yieldToPage } from "./engine";
 import { createLoop } from "./liquidLoop";
 import { LOOK, pickSettings, type LiquidRecolor, type LiquidVeil } from "./params";
 import { LIQUID_STATS_EVENT, perfFlags } from "@/lib/perf";
+import { watchScrolling } from "./scrollPause";
 
 /**
  * Main-thread fallback, for browsers without OffscreenCanvas. Everyone
@@ -48,7 +49,14 @@ export async function runLiquid(
   let onscreen = true;
   let stopped = false;
   const visible = new Set<Element>(openings);
-  const sync = () => loop.setWanted(onscreen && !document.hidden);
+  let scrolling = false;
+  const sync = () => loop.setWanted(onscreen && !document.hidden && !scrolling);
+  const unwatch = perfFlags()?.scrollPause
+    ? watchScrolling((now) => {
+        scrolling = now;
+        sync();
+      })
+    : () => {};
 
   const layout = () => {
     const box = root.getBoundingClientRect();
@@ -74,6 +82,7 @@ export async function runLiquid(
   function stop() {
     if (stopped) return;
     stopped = true;
+    unwatch();
     loop.stop();
     resizer.disconnect();
     viewer.disconnect();

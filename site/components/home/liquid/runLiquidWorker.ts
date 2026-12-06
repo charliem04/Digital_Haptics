@@ -2,6 +2,7 @@ import type { LiquidEvents } from "./runLiquid";
 import type { LiquidCommand, LiquidReport } from "./liquid.worker";
 import type { LiquidRecolor, LiquidVeil } from "./params";
 import { LIQUID_STATS_EVENT, perfFlags } from "@/lib/perf";
+import { watchScrolling } from "./scrollPause";
 
 /**
  * Main-thread side of the liquid worker: hands over the canvas, then
@@ -25,7 +26,8 @@ export async function runLiquidWorker(
     worker.postMessage(command, transfer);
 
   const visible = new Set<Element>(openings);
-  const isWanted = () => visible.size > 0 && !document.hidden;
+  let scrolling = false;
+  const isWanted = () => visible.size > 0 && !document.hidden && !scrolling;
   const measure = () => {
     const box = root.getBoundingClientRect();
     return {
@@ -35,6 +37,12 @@ export async function runLiquidWorker(
     };
   };
   const sync = () => send({ type: "wanted", wanted: isWanted() });
+  const unwatch = perfFlags()?.scrollPause
+    ? watchScrolling((now) => {
+        scrolling = now;
+        sync();
+      })
+    : () => {};
 
   const resizer = new ResizeObserver(() => send({ type: "resize", ...measure() }));
   const viewer = new IntersectionObserver((entries) => {
@@ -49,6 +57,7 @@ export async function runLiquidWorker(
   const stop = () => {
     if (stopped) return;
     stopped = true;
+    unwatch();
     resizer.disconnect();
     viewer.disconnect();
     document.removeEventListener("visibilitychange", sync);

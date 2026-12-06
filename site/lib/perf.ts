@@ -13,6 +13,7 @@
  *                                blur    every backdrop-filter
  *                                reel    Home's drifting case reel
  *                                nav     the header's resize animation
+ *    ?perf&scrollpause           the liquid holds still while the page scrolls
  *    ?perf&scale=0.2&blobs=6&dpr=1&px=3000000&scene=200000&fps=60&gov=off&tier=phone
  *                                try liquid settings without rebuilding
  *
@@ -45,6 +46,8 @@ export type LiquidOverrides = {
 export type PerfFlags = {
   off: ReadonlySet<PerfLayer>;
   liquid: LiquidOverrides;
+  /** The liquid holds still while the page scrolls (scrollPause.ts). */
+  scrollPause: boolean;
 };
 
 let cached: PerfFlags | null | undefined;
@@ -69,6 +72,7 @@ export function perfFlags(): PerfFlags | null {
   const tier = params.get("tier");
   cached = {
     off,
+    scrollPause: params.has("scrollpause"),
     liquid: {
       renderScale: num(params.get("scale"), 0.05, 1),
       blobCount: num(params.get("blobs"), 1, 16),
