@@ -32,9 +32,6 @@
 # Images are NOT hashed — replacing one reuses its filename. A day of
 # browser cache with revalidation after that, so a swapped image appears
 # within a day rather than never.
-/brand/*
-  Cache-Control: public, max-age=86400, must-revalidate
-
 /icon.svg
   Cache-Control: public, max-age=86400, must-revalidate
 
