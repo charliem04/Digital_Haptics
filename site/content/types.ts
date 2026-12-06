@@ -167,6 +167,11 @@ export type ProofEntry = {
   launched?: string;
   shareNumbers?: boolean;
   pagespeed?: PageSpeedScores;
+  /**
+   * The reading before `pagespeed`, entered by hand after a client's site
+   * is reworked. A ring shows it as a small badge only where the score rose.
+   */
+  previous?: PageSpeedScores;
   leads?: { count: number; since: string; asOf: string };
   search?: { clicks: number; impressions?: number; from: string; to: string };
 };
@@ -182,6 +187,7 @@ export type ProofCard = {
   location: string;
   launched?: string;
   pagespeed: PageSpeedScores;
+  previous?: PageSpeedScores;
   leads?: ProofEntry["leads"];
   search?: ProofEntry["search"];
 };

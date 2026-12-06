@@ -14,6 +14,10 @@ import { BAND_COLOR, countAt, scoreBand } from "@/lib/score";
  * HTML holds the final reading, so without JS, or with reduced motion,
  * the score shows as it is.
  *
+ * A `previous` reading lower than `value` sits as a small ring on the
+ * lower right, overlapping the main one: the score before the site was
+ * reworked. It pops in once the count has finished.
+ *
  * No React render per frame (perf Phase 3, docs/perf/PHASE3.md): the
  * browser runs the fill and the colour steps as Web Animations, set up
  * once, and a small loop writes the number straight into its element.
@@ -25,6 +29,10 @@ const DURATION = 1600;
 const EASE_OUT_CUBIC = "cubic-bezier(0.33, 1, 0.68, 1)";
 
 const offsetFor = (n: number) => C * (1 - n / 100);
+
+/** The badge's own ring, smaller and thinner. */
+const BR = 13;
+const BC = 2 * Math.PI * BR;
 
 /**
  * When, as a fraction of the run, the count first shows `shown` on its
@@ -58,8 +66,22 @@ function bandKeyframes(target: number): Keyframe[] {
   return frames;
 }
 
-export function ScoreRing({ label, value }: { label: string; value: number }) {
-  const v = Math.max(0, Math.min(100, Math.round(value)));
+const clampScore = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
+export function ScoreRing({
+  label,
+  value,
+  previous,
+}: {
+  label: string;
+  value: number;
+  /** The earlier reading; shown only when the score has gone up. */
+  previous?: number;
+}) {
+  const v = clampScore(value);
+  const was = previous == null ? undefined : clampScore(previous);
+  const rose = was != null && was < v;
+  const badgeRef = useRef<HTMLSpanElement>(null);
   const ref = useRef<HTMLDivElement>(null);
   const arcRef = useRef<SVGCircleElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
@@ -68,6 +90,7 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
     const el = ref.current;
     const arc = arcRef.current;
     const num = numRef.current;
+    const badge = badgeRef.current;
     if (!el || !arc || !num || v === 0) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -78,6 +101,7 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
       arc.style.strokeDashoffset = String(offsetFor(n));
       arc.style.stroke = BAND_COLOR[scoreBand(n)];
       arc.style.opacity = n === 0 ? "0" : "1";
+      if (badge) badge.style.opacity = n === v ? "1" : "0";
     };
 
     let frame = 0;
@@ -106,6 +130,22 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
           ),
           arc.animate(bandKeyframes(v), { ...timing, easing: "linear" }),
         ];
+        if (badge)
+          animations.push(
+            badge.animate(
+              [
+                { opacity: 0, transform: "scale(0.4)" },
+                { opacity: 1, transform: "scale(1.12)", offset: 0.7 },
+                { opacity: 1, transform: "scale(1)" },
+              ],
+              {
+                duration: 420,
+                delay: DURATION - 200,
+                easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                fill: "backwards",
+              }
+            )
+          );
         const start = performance.now();
         let shown = 0;
         const tick = (now: number) => {
@@ -134,7 +174,7 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
     <div
       ref={ref}
       role="img"
-      aria-label={`${label} ${v} out of 100`}
+      aria-label={`${label} ${v} out of 100${rose ? `, up from ${was}` : ""}`}
       className="flex flex-col items-center gap-2"
     >
       <div className="relative size-16">
@@ -170,6 +210,38 @@ export function ScoreRing({ label, value }: { label: string; value: number }) {
         >
           {v}
         </span>
+        {rose && (
+          <span
+            ref={badgeRef}
+            aria-hidden
+            className="absolute -bottom-1.5 -right-2.5 flex size-8 items-center justify-center rounded-control bg-card"
+          >
+            <svg viewBox="0 0 32 32" className="absolute inset-0 size-full -rotate-90">
+              <circle
+                cx="16"
+                cy="16"
+                r={BR}
+                fill="none"
+                strokeWidth="2.5"
+                className="stroke-current text-line/40"
+              />
+              <circle
+                cx="16"
+                cy="16"
+                r={BR}
+                fill="none"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeDasharray={BC}
+                strokeDashoffset={BC * (1 - was / 100)}
+                stroke={BAND_COLOR[scoreBand(was)]}
+              />
+            </svg>
+            <span className="relative font-body text-room-caption font-medium tabular-nums leading-none text-muted">
+              {was}
+            </span>
+          </span>
+        )}
       </div>
       <span aria-hidden className="text-center text-room-small text-muted">
         {label}

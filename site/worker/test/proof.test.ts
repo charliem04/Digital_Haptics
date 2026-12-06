@@ -93,6 +93,15 @@ test("drops numbers that are missing a count or clicks", () => {
   assert.equal(card.search, undefined);
 });
 
+test("carries a valid previous reading and drops a malformed one", () => {
+  const previous = { ...scores, measured: "2026-11-01", performance: 80 };
+  const [good] = selectProofCards([kase("a")], { a: { pagespeed: scores, previous } });
+  assert.deepEqual(good?.previous, previous);
+  const bad = { ...previous, performance: "80" } as unknown as typeof previous;
+  const [dropped] = selectProofCards([kase("a")], { a: { pagespeed: scores, previous: bad } });
+  assert.equal(dropped?.previous, undefined);
+});
+
 test("monthYear formats a month and leaves junk alone", () => {
   assert.equal(monthYear("2026-03"), "Mar 2026");
   assert.equal(monthYear("2026-03-01"), "Mar 2026");

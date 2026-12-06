@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import { site } from "@/site.config";
 import { flags } from "@/lib/flags";
 import { isIndexable } from "@/lib/routes";
-import { robotsFor } from "@/lib/meta";
+import { pageMetadata, robotsFor } from "@/lib/meta";
 import { schedulerName } from "@/lib/booking";
 import { LegalPage } from "../legal";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How Digital Haptics handles information submitted through digitalhaptics.dev.",
+  // pageMetadata gives the page its own canonical and og:url; without it
+  // both fell back to the root layout's, which point at the homepage.
+  ...pageMetadata({
+    title: "Privacy Policy",
+    description: "How Digital Haptics handles information submitted through digitalhaptics.dev.",
+    path: "/privacy/",
+  }),
   // From the route registry, the same flag that keeps it out of the
   // sitemap, so the tag and the sitemap can't drift apart.
   robots: robotsFor(isIndexable("/privacy/")),

@@ -27,7 +27,7 @@ function Figure({ label, value, period }: { label: string; value: string; period
 }
 
 function Card({ card }: { card: ProofCard }) {
-  const { pagespeed: ps } = card;
+  const { pagespeed: ps, previous: prev } = card;
   return (
     <li className="flex flex-col gap-6 rounded-panel border border-line bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
@@ -40,10 +40,10 @@ function Card({ card }: { card: ProofCard }) {
         )}
       </div>
       <div className="grid grid-cols-2 gap-x-2 gap-y-5 min-[420px]:grid-cols-4">
-        <ScoreRing label="Speed" value={ps.performance} />
-        <ScoreRing label="Accessibility" value={ps.accessibility} />
-        <ScoreRing label="Best practices" value={ps.bestPractices} />
-        <ScoreRing label="SEO" value={ps.seo} />
+        <ScoreRing label="Speed" value={ps.performance} previous={prev?.performance} />
+        <ScoreRing label="Accessibility" value={ps.accessibility} previous={prev?.accessibility} />
+        <ScoreRing label="Best practices" value={ps.bestPractices} previous={prev?.bestPractices} />
+        <ScoreRing label="SEO" value={ps.seo} previous={prev?.seo} />
       </div>
       {(card.leads || card.search) && (
         <dl className="grid grid-cols-2 gap-4 border-t border-line pt-4">

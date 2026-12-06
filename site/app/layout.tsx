@@ -50,7 +50,7 @@ const body = localFont({
   fallback: ["Manrope Fallback", "system-ui", "sans-serif"],
 });
 
-/** Browser chrome and native controls match the dark room. */
+/** Browser chrome and native controls match the Bone room. */
 export const viewport: Viewport = {
   themeColor: "#F2ECE2",
   colorScheme: "light",
@@ -66,6 +66,16 @@ export const metadata: Metadata = {
   },
   description: site.seo.defaultDescription,
   alternates: { canonical: site.url },
+  // Setting icons here replaces the automatic app/icon.svg link, so the
+  // SVG is listed too. The ICO and PNG are rendered after the build by
+  // scripts/og.mjs.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   openGraph: {
     title: site.seo.defaultTitle,
     description: site.seo.defaultDescription,

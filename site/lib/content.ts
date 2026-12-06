@@ -172,7 +172,7 @@ type Frontmatter = Omit<CaseStudy, "slug" | "draft">;
 /**
  * Without the client's permission, nothing that identifies them leaves
  * this function: not the name, not the file-name slug (a URL such as
- * /work/douet-ac/ names the client by itself), not the live-site link
+ * /work/acme-roofing/ names the client by itself), not the live-site link
  * or screenshot. Preview URLs are noindex but publicly reachable, so
  * this applies to previews too. The MDX body is still shown so drafts
  * can be reviewed: keep the client's name out of it until permission

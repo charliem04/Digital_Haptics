@@ -50,6 +50,7 @@ export function selectProofCards(cases: CaseStudy[], proof: ProofFile): ProofCar
         location: c.location,
         launched: entry.launched,
         pagespeed: entry.pagespeed,
+        previous: validScores(entry.previous) ? entry.previous : undefined,
         leads: share ? validLeads(entry.leads) : undefined,
         search: share ? validSearch(entry.search) : undefined,
       },

@@ -26,6 +26,9 @@ export function JsonLd() {
     legalName: site.legalName,
     description: site.seo.defaultDescription,
     url: site.url,
+    // The square mark and the share card, both rendered by scripts/og.mjs.
+    logo: `${site.url}/apple-touch-icon.png`,
+    image: `${site.url}${site.seo.ogImage}`,
     telephone: site.phone.e164,
     email: site.email,
     address: {
