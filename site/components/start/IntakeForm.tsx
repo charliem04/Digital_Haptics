@@ -12,6 +12,7 @@ import {
   TextField,
 } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Turnstile, resetTurnstile, turnstileConfigured } from "@/components/Turnstile";
 import { trackEvent } from "@/lib/tracking";
 import {
@@ -437,7 +438,14 @@ export function IntakeForm({
         {/* Disabled until hydrated, which also blocks Enter-to-submit. The
             fields stay usable, so anything typed early is kept. */}
         <Button type="submit" disabled={!ready || status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send it"}
+          {status === "sending" ? (
+            <span className="inline-flex items-center gap-2.5">
+              <BrandMark className="size-[18px]" bubbleClassName="level-rock" />
+              Sending…
+            </span>
+          ) : (
+            "Send it"
+          )}
         </Button>
       </div>
     </form>

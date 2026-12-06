@@ -1,4 +1,5 @@
 import { site } from "@/site.config";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { IntroHandoff } from "./IntroHandoff";
 
 /**
@@ -10,10 +11,12 @@ import { IntroHandoff } from "./IntroHandoff";
 const DECIDE = `(function(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=location.hash;if(h&&h!=="#")return;var e=performance.getEntriesByType("navigation")[0];var n=e&&e.type||"navigate";if(n==="back_forward")return;var y=0;try{y=Number(sessionStorage.getItem("dh:scrollY"))||0}catch(_){}if(n==="reload"&&y>24)return;document.documentElement.dataset.intro="on"}catch(_){}})();`;
 
 /**
- * Home's first-load intro: wordmark and line (spec 2026-12-04 §5.2).
+ * Home's first-load intro: badge, wordmark and line (spec 2026-12-04 §5.2;
+ * badge added 2026-12-06).
  *
- * The wordmark rises into view, a thin line fills beneath it while a
- * counter runs to 100, then the wordmark flies onto the header logo and
+ * The badge and wordmark rise into view, the badge's bubble slides to
+ * dead centre as the line fills (the level settling), a thin line fills beneath it while a
+ * counter runs to 100, then both fly onto the header logo and
  * the overlay clears. The page is already rendered underneath; nothing
  * waits for this. Timing is CSS (app/motion.css, INTRO), so it clears by
  * itself even if the app's scripts never run; IntroHandoff adds the
@@ -29,6 +32,7 @@ export function Intro() {
       <div id="intro" className="intro" aria-hidden="true">
         <div className="intro-box">
           <span className="intro-mask">
+            <BrandMark id="intro-badge" className="intro-badge" bubbleClassName="intro-bubble" />
             <span id="intro-mark" className="intro-mark font-logo">
               {site.name}
             </span>
