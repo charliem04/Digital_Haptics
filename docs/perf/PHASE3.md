@@ -72,3 +72,11 @@ holds still while scrolling) is also there as a demo, not shipped.
   around a rounded window onto the liquid (structural, not decoration),
   and the hover style's 2px inset ring.
 - Focus outlines are `outline`, not shadows, so they're untouched.
+
+**Result (owner, laptop, by hand, 2026-12-05): Home scrolls smoothly.**
+So on this laptop the visible stutter was paint cost, not the liquid:
+the shadows and the guarantee's running light. The liquid's scene cap on
+Home (520k) stays as it is, and `?perf&scrollpause` stays a probe only.
+
+Still open from the audit: the score rings re-render through React on
+every frame while they count up (fix 4 of the original list).
