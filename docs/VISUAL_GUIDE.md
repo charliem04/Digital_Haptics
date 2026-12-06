@@ -125,7 +125,7 @@ If grain comes back on flat surfaces:
 | Page | Treatment |
 |---|---|
 | Home | **Live.** One fixed canvas seen through the hero, a wide band after Work, a side window beside Process, and the final CTA (owner's choice, 2026-11-23) |
-| Work, case studies, Services and service pages, Pricing, About, Trades, cities | **Live, dimmed** (owner's pick, 2026-11-25): Home's own liquid (`PageLiquid` wraps `LiquidBackdrop`), fixed behind the page with `room` at 75% over it (70% before Bone · contrast). With the light palette the worst case is the darkest oxblood: muted text 5.06:1, headings 9.19:1. Loads after idle like Home; Lighthouse stays 98–100. Every section is a squircle glass pane (`PagePane`) in a stack with room above the footer (`PaneStack`), cards are hairline, and the final CTA is a glass pane. The older CSS-only `PageGlow` stays in the code, unused |
+| Work, case studies, Services and service pages, Pricing, About, Trades, cities | **Live, dimmed** (owner's pick, 2026-11-25): Home's own liquid (`PageLiquid` wraps `LiquidBackdrop`), fixed behind the page with `room` at 75% over it (70% before Bone · contrast). The veil is mixed into the liquid's own final pass, not a layer of its own, and behind it the liquid draws at 1x with a 130k-pixel scene, a quarter of Home's (perf Phase 3, docs/perf/PHASE3.md). With the light palette the worst case is the darkest oxblood: muted text 5.06:1, headings 9.19:1. Loads after idle like Home; Lighthouse stays 98–100. Every section is a squircle glass pane (`PagePane`) in a stack with room above the footer (`PaneStack`), cards are hairline, and the final CTA is a glass pane. The older CSS-only `PageGlow` stays in the code, unused |
 | Blog, posts | **None.** Plain `room` ground and the solid `surface` CTA band |
 | `/start`, thanks | **None.** Nothing competes with the form |
 | Legal, 404 | **None** |
@@ -196,7 +196,7 @@ Every interactive element has a visible focus state: a **3px `text` outline with
 | Sticky CTA | Full-width `amber`, 56px, phone only | n/a | n/a | n/a | Hidden on `/start` and while the hero's button is visible |
 | Footer | `surface`, five columns collapsing to one | Link turns `amber` | n/a | n/a | All links unchanged |
 | FAQ | Native `<details>`, `line` rows, 56px summary | Underline | n/a | n/a | JSON-LD unchanged |
-| Score ring | 64px SVG ring: `line` track, `amber` arc filled to the score, number in `text` at the centre, category in `muted` below | n/a | n/a | n/a | `role="img"`, label "Speed 98 out of 100". Four per proof card, 2×2 below 420px |
+| Score ring | 64px SVG ring: `line` track, arc filled to the score in PageSpeed's band colour (red, yellow, green), number in `text` at the centre, category in `muted` below | n/a | n/a | n/a | `role="img"`, label "Speed 98 out of 100". Four per proof card, 2×2 below 420px |
 | Value row | Hairline rows: name and amber "From" price, then The problem / What you get / Result, four columns on `lg` | Arrow nudges | Arrow 4px down | n/a | Whole row links to the service |
 | Care band | Solid `room` panel inside the services pane, `line` border, panel radius; inclusions in two columns with amber dots | Arrow nudges | Arrow 4px down | n/a | Only when Care is offered (draft until priced) |
 | Lead-flow panel 🚩 | `raised` panel, plain rows, last row `amber` | n/a | n/a | n/a | Restyled, flag stays off |
@@ -257,8 +257,9 @@ The canvas has fixed, reserved dimensions, so it cannot cause layout shift. The 
 | No hardware GPU | Renderer reports SwiftShader, llvmpipe or similar | Poster stays. Software rendering cost 638 ms of blocking time in Lighthouse |
 | Data saver | `navigator.connection.saveData` or `prefers-reduced-data` | Poster, renderer not downloaded |
 | Low-power device | `deviceMemory` below 4 or `hardwareConcurrency` of 4 or fewer | Poster, renderer not downloaded |
-| Large or dense screen | Canvas would exceed 3M device pixels (1M on phones) | Canvas pixel ratio lowered to fit, never below 1 (docs/perf/PHASE0.md) |
-| Struggling at runtime | Average frame interval over the 30 fps target + 8ms (about 24 fps) across 90 frames | Canvas to 1x, half the pixel budget, scene scale 0.20. Freeze on a still only below about 11 fps |
+| Large or dense screen | Canvas would exceed 3M device pixels (1M on phones) | Canvas pixel ratio lowered to fit, never below 1 (docs/perf/PHASE0.md). The ray-march scene is capped too: 520k pixels on Home |
+| Behind a veil (inner pages) | `PageLiquid` passes its veil | Canvas at 1x, scene capped at 130k pixels, veil mixed in the final pass (docs/perf/PHASE3.md) |
+| Struggling at runtime | Average frame interval over the interval the cap really gets on a 60 Hz display (33 ms at 30 fps) + 8ms, across 90 frames | Canvas to 1x, half the pixel budget, scene scale 0.20. Freeze on a still only below about 11 fps |
 | Context lost | `webglcontextlost` | Fade back to poster, stop the loop |
 | Offscreen or hidden tab | IntersectionObserver, `visibilitychange` | Loop stops |
 

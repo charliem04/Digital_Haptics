@@ -51,3 +51,12 @@ Keep the layout, Bone · contrast palette and structure. Give the cards in four 
 Exact guarantee wording within the above, animation easing, ring/number timing, logo sizes, and how the guarantee card stacks on mobile (below the header).
 
 Work one section at a time and stop for review after each (CLAUDE.md).
+
+## Update 2026-12-05 (perf Phase 3, docs/perf/PHASE3.md)
+
+- The guarantee card's running oxblood light and its glow are gone, for
+  scroll performance on integrated GPUs (owner's pick). It keeps a solid
+  2px oxblood border (`.claim-border`).
+- The rings no longer re-render through React each frame: the fill and
+  band colours are Web Animations set up once, and the number is written
+  straight to its element. Same look; the count runs 1.6s.
