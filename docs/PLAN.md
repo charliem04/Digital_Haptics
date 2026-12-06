@@ -136,8 +136,8 @@ Specs and all interactive states are in VISUAL_GUIDE §8. The lead-flow panel st
 1. **Hero:** section label, display headline "Websites that book the job.", Primary "Start a Project ↘" + Ghost "See the Work", live liquid hero
    - **Flag off:** section label `( 01 ) — WEB DESIGN · LOCAL SEO — ACADIANA, LA`; subline "Design and local SEO for trades businesses. Built to load fast, rank locally and turn visitors into calls."; no lead-flow panel
    - **Flag on:** label adds `· AUTOMATIONS`; subline "Design, local SEO and lead automations for trades businesses. Built to load fast, rank locally and follow up with every lead automatically."; lead-flow panel appears in the hero copy column
-2. **Recent work:** every published case drifting in the case reel, linking to `/work/[slug]`
-3. **Live client sites, real numbers:** one card per published, non-demo case with a measurement in `site/data/proof.json` (demo builds block search engines, so they are left out; owner, 2026-12-04): four PageSpeed rings (mobile), dated, plus leads and Search Console clicks only with that client's `shareNumbers: true`. Refreshed with `npm run proof` (docs/SETUP.md). Hidden when no case is measured. (Spec: `docs/superpowers/specs/2026-12-03-trust-sections-design.md`)
+2. **Recent work:** every published case in the case reel, a still row that loops both ways, moved by swiping or by small white buttons centred on the section's sides in shallow notches cut out of it (owner, 2026-12-06: no drift), in case order (Coastal, CTL, Darren Aucoin's, Matt Guidry), linking to `/work/[slug]`
+3. **Live client sites, real numbers:** one card per published, non-demo case with a measurement in `site/data/proof.json` (demo builds block search engines, so they are left out; owner, 2026-12-04): four PageSpeed rings (mobile), dated, plus leads and Search Console clicks only with that client's `shareNumbers: true`. Refreshed with `npm run proof` (docs/SETUP.md). Hidden when no case is measured. On phones (under `md`) the cards are a row you swipe, one at a time with the next peeking in on the right, with dots under it, looping both ways with the case reel's notched arrow buttons, and the rings level across cards (owner, 2026-12-06); `md` and up keep the grid. (Spec: `docs/superpowers/specs/2026-12-03-trust-sections-design.md`)
 4. **What you pay for, and what it does:** one row per service: price, the problem, what you get, the result. Then the **Care** band (hosting, domain, security, fixes) when Care is offered.
 5. **Live systems teaser 🚩 FLAGGED:** short explanation that this site runs the same lead system clients get, linking to `/services/automations`. **Flag off:** section not rendered.
 6. **Built with AI, checked like engineering:** the six-step path a change takes (Claude Code → GitHub Actions → owner review → Cloudflare preview → live), the four tools named, the checks, linking to `/how-its-built/`
@@ -276,7 +276,7 @@ The long-term plan is for this site to be the first client of the speed-to-lead 
 - A hidden `/styleguide` route showing every token and component (remove from sitemap, `noindex`)
 
 **Phase 2 — Layout shell**
-- Header, mobile menu, footer, mobile sticky CTA, page container, section wrapper
+- Header, site menu (one grouped menu for desktop and mobile, 2026-12-06), footer, mobile sticky CTA, page container, section wrapper
 
 **Phase 3 — Core pages**
 - Home, Work index + case study template, Services + three sub-pages, Pricing, Start a Project, Thank-you

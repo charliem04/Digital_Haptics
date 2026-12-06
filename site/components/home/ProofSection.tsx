@@ -6,6 +6,7 @@ import { MoreLink } from "@/components/MoreLink";
 import { leadsPeriod, monthYear, searchPeriod } from "@/lib/proof";
 import { BAND_COLOR } from "@/lib/score";
 import { ScoreRing } from "./ScoreRing";
+import { ProofCards } from "./ProofCards";
 
 /**
  * Home's "Live client sites" section (spec 2026-12-03 §5.2): one card per
@@ -26,10 +27,15 @@ function Figure({ label, value, period }: { label: string; value: string; period
   );
 }
 
-function Card({ card }: { card: ProofCard }) {
+/**
+ * `figures`: whether any card in the row has leads or search figures. If
+ * one does, every card keeps that row (empty where it has none), so the
+ * cards' parts line up across the row (ProofCards).
+ */
+function Card({ card, figures }: { card: ProofCard; figures: boolean }) {
   const { pagespeed: ps, previous: prev } = card;
   return (
-    <li className="flex flex-col gap-6 rounded-panel border border-line bg-card p-5 lg:p-6">
+    <li className="proof-card flex flex-col gap-6 rounded-panel border border-line bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1">
         <h3 className="font-body text-room-step font-medium">{card.client}</h3>
         <p className="text-room-small text-muted">
@@ -45,23 +51,27 @@ function Card({ card }: { card: ProofCard }) {
         <ScoreRing label="Best practices" value={ps.bestPractices} previous={prev?.bestPractices} />
         <ScoreRing label="SEO" value={ps.seo} previous={prev?.seo} />
       </div>
-      {(card.leads || card.search) && (
-        <dl className="grid grid-cols-2 gap-4 border-t border-line pt-4">
-          {card.leads && (
-            <Figure
-              label="Leads from the site"
-              value={count(card.leads.count)}
-              period={leadsPeriod(card.leads)}
-            />
+      {figures && (
+        <div>
+          {(card.leads || card.search) && (
+            <dl className="grid grid-cols-2 gap-4 border-t border-line pt-4">
+              {card.leads && (
+                <Figure
+                  label="Leads from the site"
+                  value={count(card.leads.count)}
+                  period={leadsPeriod(card.leads)}
+                />
+              )}
+              {card.search && (
+                <Figure
+                  label="Google search clicks"
+                  value={count(card.search.clicks)}
+                  period={searchPeriod(card.search)}
+                />
+              )}
+            </dl>
           )}
-          {card.search && (
-            <Figure
-              label="Google search clicks"
-              value={count(card.search.clicks)}
-              period={searchPeriod(card.search)}
-            />
-          )}
-        </dl>
+        </div>
       )}
       <div className="mt-auto flex flex-col gap-2">
         <p className="text-room-small text-muted">
@@ -125,8 +135,9 @@ function Guarantee() {
 
 export function ProofSection({ cards }: { cards: ProofCard[] }) {
   if (cards.length === 0) return null;
+  const figures = cards.some((c) => c.leads || c.search);
   return (
-    <PagePane labelledBy="proof-numbers">
+    <PagePane labelledBy="proof-numbers" className="reel-notch-pane">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:items-end lg:gap-10">
         <SectionHead
           id="proof-numbers"
@@ -136,11 +147,11 @@ export function ProofSection({ cards }: { cards: ProofCard[] }) {
         />
         <Guarantee />
       </div>
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      <ProofCards rows={figures ? 4 : 3}>
         {cards.map((c) => (
-          <Card key={c.slug} card={c} />
+          <Card key={c.slug} card={c} figures={figures} />
         ))}
-      </ul>
+      </ProofCards>
     </PagePane>
   );
 }

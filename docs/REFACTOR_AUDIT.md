@@ -450,7 +450,7 @@ Approved in chat after Phase 0 merged. One Worker (`digitalhaptics`) serves the 
 - `components/layout/`:
   - SkipLink.
   - Header: server; HeaderView renders whatever it's given; NavLinks is the client part.
-  - MobileMenu: native modal `<dialog>`.
+  - SiteMenu (was MobileMenu): native modal `<dialog>`.
   - Footer and FooterView: ink slab.
   - StickyCta.
   - Container and Section.
@@ -459,7 +459,7 @@ Approved in chat after Phase 0 merged. One Worker (`digitalhaptics`) serves the 
 
 **Decisions:**
 - **Live links only.** Header, menu, footer and sticky CTA read `lib/nav.ts`, which includes a page only when its registry entry is `live` (and its flag is on), so no phase ships a dead link. Today that means the header is the logo plus the menu button, the footer has cities (as text), contact and legal links, and the sticky CTA waits for `/start`. Everything fills in as Phase 3 flips pages live, with no edits here.
-- **No flagged copy in client JavaScript.** Client parts (NavLinks, MobileMenu, StickyCta) receive links as props and never import the registry, which names flagged pages.
+- **No flagged copy in client JavaScript.** Client parts (NavLinks, SiteMenu, StickyCta) receive links as props and never import the registry, which names flagged pages.
 - **Styleguide shows the full nav.** HeaderView and FooterView are rendered with every registry item, flag-filtered, hrefs pointed at `/`, so the shell can be reviewed before the pages exist.
 - **Mobile menu = `<dialog>.showModal()`** gives the focus move, Tab containment, inert page and Escape from the browser, and returns focus to the trigger on close. It also closes on navigation, on a link to the current page, and when widening to lg. Page scroll is locked while open. Verified with real key presses.
 - **Header is not sticky.** On mobile the sticky CTA covers PLAN §1's "one click from Start a Project". On desktop the header is at the top. Revisit in Phase 3 if wanted.

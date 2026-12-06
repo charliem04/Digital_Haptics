@@ -1,9 +1,17 @@
-import { contactLinks, ctaLink, headerLinks, type ContactLinks, type NavLink } from "@/lib/nav";
+import {
+  contactLinks,
+  ctaLink,
+  headerLinks,
+  menuGroups,
+  type ContactLinks,
+  type MenuGroup,
+  type NavLink,
+} from "@/lib/nav";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Container } from "./Container";
 import { NavLinks } from "./NavLinks";
-import { MobileMenu } from "./MobileMenu";
+import { SiteMenu } from "./SiteMenu";
 import { HeaderShell } from "./HeaderShell";
 
 /**
@@ -13,7 +21,9 @@ import { HeaderShell } from "./HeaderShell";
  *  "Islands" (owner's pick, 2026-11-25, lab option C): no bar. On
  *  desktop (lg+) the logo sits free on the left, the links share one
  *  glass pill in the centre, and "Start a Project ↘" sits free on the
- *  right. Mobile: logo + 48px menu button opening the full-screen menu.
+ *  right. A round menu button opening the full menu (SiteMenu) sits on
+ *  its own in the screen's top right corner (app/globals.css, "HEADER").
+ *  Below lg: logo + the same menu button.
  *
  *  The header is transparent, so on Home the hero pulls up under it and
  *  the liquid runs to the top of the page. Elsewhere it sits on room.
@@ -34,13 +44,19 @@ import { HeaderShell } from "./HeaderShell";
 export function Header() {
   return (
     <HeaderShell>
-      <HeaderBar links={headerLinks()} cta={ctaLink()} contact={contactLinks()} />
+      <HeaderBar
+        links={headerLinks()}
+        groups={menuGroups()}
+        cta={ctaLink()}
+        contact={contactLinks()}
+      />
     </HeaderShell>
   );
 }
 
 type HeaderProps = {
   links: NavLink[];
+  groups: MenuGroup[];
   cta: { href: string; label: string } | null;
   contact: ContactLinks;
 };
@@ -54,9 +70,9 @@ export function HeaderView(props: HeaderProps) {
   );
 }
 
-function HeaderBar({ links, cta, contact }: HeaderProps) {
+function HeaderBar({ links, groups, cta, contact }: HeaderProps) {
   return (
-    <Container>
+    <Container className="site-header-x">
       <div className="site-header-bar flex items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Logo className="justify-self-start whitespace-nowrap" />
         {links.length > 0 && (
@@ -72,7 +88,7 @@ function HeaderBar({ links, cta, contact }: HeaderProps) {
               </Button>
             </div>
           )}
-          <MobileMenu links={links} cta={cta} contact={contact} />
+          <SiteMenu links={links} groups={groups} cta={cta} contact={contact} />
         </div>
       </div>
     </Container>
