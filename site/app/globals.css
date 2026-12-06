@@ -299,6 +299,28 @@ a {
   width: 32px;
   height: 32px;
 }
+/* Desktop: the round menu button leaves the bar for the screen's top
+   right corner (owner, 2026-12-06), level with the bar's middle in each
+   state (full: 64px bar 10px down; compact: 40px bar 10px down). The
+   bar keeps clear of it: its right padding grows on screens too narrow
+   for the page margin to hold the button. The styleguide's static
+   header keeps the button in its row. */
+@media (min-width: 1024px) {
+  .site-header .site-header-x {
+    padding-right: max(64px, calc(80px - max(0px, (100vw - 1440px) / 2)));
+  }
+  .site-header [data-menu-button] {
+    position: fixed;
+    top: 18px;
+    right: 16px;
+    pointer-events: auto;
+    transition-property: color, background-color, transform, width, height, top;
+    transition-duration: 160ms, 160ms, 160ms, 560ms, 560ms, 560ms;
+  }
+  .site-header[data-nav-state="compact"] [data-menu-button] {
+    top: 14px;
+  }
+}
 .site-header[data-nav-state="full"] .site-header-bar {
   height: 64px;
   padding: 0 8px 0 24px;

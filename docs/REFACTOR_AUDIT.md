@@ -389,7 +389,7 @@ Each has a default. Reply "approved" to take all defaults, or name the ones to c
 |---|---|---|
 | D1 | **Revised 2026-11-03 → Worker with static assets** (see below). Original: intake endpoint: **Pages Functions** (same-origin, per-environment D1 and flags, no cron) or the **standalone Worker** the template uses (has cron retries; needs CORS allow-list and flags set in two places)? | **Pages Functions**, port the relay's code and tests, retries via a later cron Worker if needed |
 | D2 | Custom conversion events, since Cloudflare Web Analytics can't record them: (a) post them to our own endpoint into Workers Analytics Engine; (b) add a cookieless tool such as Plausible; (c) pageviews only. | **(a)** own endpoint → Analytics Engine, with an `// OPEN:` comment |
-| D3 | Cookie banner: drop it (CF Web Analytics is cookieless; Cal.com sits behind a click-to-load facade) or keep it? | **Drop it**, keep the facade |
+| D3 | Cookie banner: drop it (CF Web Analytics is cookieless; Cal.com sits behind a click-to-load facade) or keep it? | **Drop it**, keep the facade. Facade later removed (owner, 2026-12-06): the calendar loads with /start/, and /privacy/ says so |
 | D4 | Flare node shape: circle (mockup) or square (zero-radius rule)? | **Circle**, documented exception |
 | D5 | Form error styling: in-palette (ink text + signal bar + `ERROR —` prefix) or add a red token? | **In-palette** |
 | D6 | `LICENSE` (MIT, from the template): remove (all rights reserved) or keep? | **Remove** |
@@ -450,7 +450,7 @@ Approved in chat after Phase 0 merged. One Worker (`digitalhaptics`) serves the 
 - `components/layout/`:
   - SkipLink.
   - Header: server; HeaderView renders whatever it's given; NavLinks is the client part.
-  - MobileMenu: native modal `<dialog>`.
+  - SiteMenu (was MobileMenu): native modal `<dialog>`.
   - Footer and FooterView: ink slab.
   - StickyCta.
   - Container and Section.
@@ -459,7 +459,7 @@ Approved in chat after Phase 0 merged. One Worker (`digitalhaptics`) serves the 
 
 **Decisions:**
 - **Live links only.** Header, menu, footer and sticky CTA read `lib/nav.ts`, which includes a page only when its registry entry is `live` (and its flag is on), so no phase ships a dead link. Today that means the header is the logo plus the menu button, the footer has cities (as text), contact and legal links, and the sticky CTA waits for `/start`. Everything fills in as Phase 3 flips pages live, with no edits here.
-- **No flagged copy in client JavaScript.** Client parts (NavLinks, MobileMenu, StickyCta) receive links as props and never import the registry, which names flagged pages.
+- **No flagged copy in client JavaScript.** Client parts (NavLinks, SiteMenu, StickyCta) receive links as props and never import the registry, which names flagged pages.
 - **Styleguide shows the full nav.** HeaderView and FooterView are rendered with every registry item, flag-filtered, hrefs pointed at `/`, so the shell can be reviewed before the pages exist.
 - **Mobile menu = `<dialog>.showModal()`** gives the focus move, Tab containment, inert page and Escape from the browser, and returns focus to the trigger on close. It also closes on navigation, on a link to the current page, and when widening to lg. Page scroll is locked while open. Verified with real key presses.
 - **Header is not sticky.** On mobile the sticky CTA covers PLAN §1's "one click from Start a Project". On desktop the header is at the top. Revisit in Phase 3 if wanted.

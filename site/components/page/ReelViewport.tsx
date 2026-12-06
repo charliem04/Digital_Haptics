@@ -1,210 +1,167 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { perfFlags } from "@/lib/perf";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
-/** How far a press has to move before it counts as a drag, not a tap. */
-const DRAG_PX = 6;
-/** After a swipe on a touch screen, wait this long before drifting again. */
-const RESUME_MS = 1800;
-/** Fling: share of speed left after one second of gliding. */
-const FRICTION = 0.04;
+/** Gap between cards, px (.case-reel-list). */
+const GAP = 24;
 
 /**
- * The moving part of the case reel (CaseReel). Drifts the track left at
- * `speed` px/s, and lets you drag it with a mouse or swipe it with a
- * thumb, with a short glide after you let go. The track holds the cards
- * twice, so the position simply wraps at half its width.
+ * The scrolling part of the case reel (CaseReel): a still row of cards
+ * that loops both ways (owner's request, 2026-12-06).
  *
- * Stops drifting under the pointer, while a card has keyboard focus,
- * while off screen, and for reduced motion (dragging still works).
- * A drag never counts as a click on the card under it.
+ * - Swipe it with a thumb or scroll it with a trackpad; cards snap.
+ * - The row holds the cards three times. It starts on the middle set, and
+ *   whenever a scroll settles in an outer set it jumps by one set width to
+ *   the same card in the middle set, so it never runs out either way. The
+ *   jump lands on an identical card, so it can't be seen.
+ * - A round white button sits in a shallow notch on each side of the
+ *   section, centred on its edge, and moves one card (styles:
+ *   app/motion.css, "Case reel"). Both always work: the row has no end.
+ * - Without JavaScript it's a plain scrolling row with no buttons.
  */
-export function ReelViewport({ speed, children }: { speed: number; children: ReactNode }) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
+export function ReelViewport({
+  label,
+  count,
+  children,
+}: {
+  label: string;
+  /** Cards in one set. */
+  count: number;
+  children: ReactNode;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  // The notched section, once found: the buttons render onto it.
+  const [pane, setPane] = useState<HTMLElement | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const vp = viewport.current;
-    const tr = track.current;
-    if (!vp || !tr) return;
-    // ?perf&off=reel holds it still too, to measure what the drift costs.
-    const reduce =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !!perfFlags()?.off.has("reel");
-    // Only real hover counts: on touch screens :hover sticks after a tap.
-    const canHover = window.matchMedia("(hover: hover)").matches;
+    const el = scroller.current;
+    const list = el?.querySelector("ul");
+    if (!el || !list || count === 0) return;
 
-    let x = 0;
-    let half = tr.scrollWidth / 2;
-    let velocity = 0;
-    let focused = false;
-    let visible = false;
-    let resumeAt = 0;
-    let frame = 0;
-    let last = 0;
-    // The current press, if any.
-    let press: {
-      id: number;
-      startX: number;
-      startOffset: number;
-      lastX: number;
-      lastT: number;
-      dragging: boolean;
-    } | null = null;
-    let suppressClick = false;
-
-    const wrap = () => {
-      if (half <= 0) return;
-      x %= half;
-      if (x > 0) x -= half;
-    };
-    const paint = () => {
-      tr.style.transform = `translate3d(${x}px, 0, 0)`;
+    // One set's width: from the first card to the first card of the next set.
+    const setWidth = () => {
+      const items = list.children;
+      const a = items[0] as HTMLElement | undefined;
+      const b = items[count] as HTMLElement | undefined;
+      return a && b ? b.offsetLeft - a.offsetLeft : 0;
     };
 
-    const tick = (now: number) => {
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-      last = now;
-      if (!press?.dragging) {
-        if (Math.abs(velocity) > 4) {
-          x += velocity * dt;
-          velocity *= Math.pow(FRICTION, dt);
-        } else {
-          velocity = 0;
-          const hovering = canHover && vp.matches(":hover");
-          if (!reduce && !hovering && !focused && now >= resumeAt) x -= speed * dt;
-        }
-      }
-      wrap();
-      paint();
-      frame = visible ? requestAnimationFrame(tick) : 0;
-    };
-    const start = () => {
-      if (!frame && visible) {
-        last = 0;
-        frame = requestAnimationFrame(tick);
-      }
+    // Keep the view inside the middle set.
+    const recenter = () => {
+      const w = setWidth();
+      if (!w) return;
+      if (el.scrollLeft < w * 0.5) el.scrollLeft += w;
+      else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w;
     };
 
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      start();
-    });
-    seen.observe(vp);
+    // Start on the real (middle) set. Same cards as the first set, so the
+    // jump from the server's starting point doesn't show.
+    el.scrollLeft = setWidth();
+    setReady(true);
+
+    // Recentre once a scroll settles; browsers without scrollend get a
+    // short pause instead.
+    let timer = 0;
+    const settle = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(recenter, 140);
+    };
+    const hasScrollEnd = "onscrollend" in window;
+    if (hasScrollEnd) el.addEventListener("scrollend", recenter);
+    else el.addEventListener("scroll", settle, { passive: true });
+
+    // The section the notches are cut from (app/motion.css,
+    // .reel-notch-pane): tell it where the row's middle is.
+    const host = el.closest<HTMLElement>(".reel-notch-pane");
+    setPane(host);
+    const place = () => {
+      if (!host) return;
+      const row = el.getBoundingClientRect();
+      const box = host.getBoundingClientRect();
+      host.style.setProperty("--notch-y", `${row.top - box.top + row.height / 2}px`);
+      host.dataset.notch = "";
+    };
+    place();
     const sized = new ResizeObserver(() => {
-      half = tr.scrollWidth / 2;
-      wrap();
-      paint();
+      place();
+      recenter();
     });
-    sized.observe(tr);
-
-    const onDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
-      press = {
-        id: e.pointerId,
-        startX: e.clientX,
-        startOffset: x,
-        lastX: e.clientX,
-        lastT: e.timeStamp,
-        dragging: false,
-      };
-      velocity = 0;
-      suppressClick = false;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!press || e.pointerId !== press.id) return;
-      const dx = e.clientX - press.startX;
-      if (!press.dragging && Math.abs(dx) > DRAG_PX) {
-        press.dragging = true;
-        suppressClick = true;
-        try {
-          vp.setPointerCapture(e.pointerId);
-        } catch {
-          // No live pointer to capture (a synthetic event): drag anyway.
-        }
-        vp.dataset.dragging = "";
-      }
-      if (!press.dragging) return;
-      const dt = Math.max(e.timeStamp - press.lastT, 1) / 1000;
-      // Smoothed, so one jittery event can't fling the reel.
-      velocity = velocity * 0.6 + ((e.clientX - press.lastX) / dt) * 0.4;
-      press.lastX = e.clientX;
-      press.lastT = e.timeStamp;
-      x = press.startOffset + dx;
-      wrap();
-      paint();
-    };
-    const onUp = (e: PointerEvent) => {
-      if (!press || e.pointerId !== press.id) return;
-      const wasDrag = press.dragging;
-      press = null;
-      // Keep cards unclickable until the click that ends this press has
-      // passed (CSS: [data-dragging] a), so a drag never opens a card, even
-      // for listeners that see the click before this component does.
-      if (wasDrag) setTimeout(() => delete vp.dataset.dragging, 0);
-      if (!wasDrag) velocity = 0;
-      if (e.pointerType !== "mouse") resumeAt = performance.now() + RESUME_MS;
-    };
-    // A drag never opens the card it started on.
-    const onClick = (e: MouseEvent) => {
-      if (!suppressClick) return;
-      e.preventDefault();
-      e.stopPropagation();
-      suppressClick = false;
-    };
-    // Keep a card reached by Tab in view, and hold still while it's there.
-    const onFocusIn = (e: FocusEvent) => {
-      // Keyboard focus only: a mouse press focuses nothing (noFocus below).
-      if (!(e.target as HTMLElement).matches(":focus-visible")) return;
-      focused = true;
-      vp.scrollLeft = 0;
-      const card = (e.target as HTMLElement).getBoundingClientRect();
-      const box = vp.getBoundingClientRect();
-      if (card.left < box.left) x += box.left - card.left + 24;
-      else if (card.right > box.right) x -= card.right - box.right + 24;
-      wrap();
-      paint();
-    };
-    const onFocusOut = (e: FocusEvent) => {
-      if (!vp.contains(e.relatedTarget as Node | null)) focused = false;
-    };
-    const noDrag = (e: DragEvent) => e.preventDefault();
-    // Pressing a card to drag it shouldn't focus it (that would stop the
-    // drift); the click still opens it.
-    const noFocus = (e: MouseEvent) => e.preventDefault();
-
-    vp.addEventListener("pointerdown", onDown);
-    vp.addEventListener("pointermove", onMove);
-    vp.addEventListener("pointerup", onUp);
-    vp.addEventListener("pointercancel", onUp);
-    vp.addEventListener("click", onClick, true);
-    vp.addEventListener("focusin", onFocusIn);
-    vp.addEventListener("focusout", onFocusOut);
-    vp.addEventListener("dragstart", noDrag);
-    vp.addEventListener("mousedown", noFocus);
+    sized.observe(el);
+    if (host) sized.observe(host);
 
     return () => {
-      cancelAnimationFrame(frame);
-      seen.disconnect();
+      window.clearTimeout(timer);
+      el.removeEventListener("scrollend", recenter);
+      el.removeEventListener("scroll", settle);
       sized.disconnect();
-      vp.removeEventListener("pointerdown", onDown);
-      vp.removeEventListener("pointermove", onMove);
-      vp.removeEventListener("pointerup", onUp);
-      vp.removeEventListener("pointercancel", onUp);
-      vp.removeEventListener("click", onClick, true);
-      vp.removeEventListener("focusin", onFocusIn);
-      vp.removeEventListener("focusout", onFocusOut);
-      vp.removeEventListener("dragstart", noDrag);
-      vp.removeEventListener("mousedown", noFocus);
+      if (host) delete host.dataset.notch;
     };
-  }, [speed]);
+  }, [count]);
+
+  const step = (dir: -1 | 1) => {
+    const el = scroller.current;
+    const card = el?.querySelector("li");
+    if (!el || !card) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({
+      left: dir * (card.getBoundingClientRect().width + GAP),
+      behavior: reduce ? "auto" : "smooth",
+    });
+  };
+
+  // On the section when there is one (outside the notch cut, so they stay
+  // whole), otherwise beside the row. Only once the script is running.
+  const buttons = ready ? (
+    <>
+      <Divot side="left" label="Previous case study" onClick={() => step(-1)} />
+      <Divot side="right" label="Next case study" onClick={() => step(1)} />
+    </>
+  ) : null;
 
   return (
-    <div ref={viewport} className="case-reel">
-      <div ref={track} className="case-reel-track">
+    <div className="case-reel">
+      <div
+        ref={scroller}
+        className="case-reel-scroller"
+        role="region"
+        aria-label={label}
+        tabIndex={-1}
+      >
         {children}
       </div>
+      {pane ? createPortal(buttons, pane) : buttons}
+    </div>
+  );
+}
+
+/** A round white arrow button in a side notch (shared with ProofCards). */
+export function Divot({
+  side,
+  label,
+  onClick,
+}: {
+  side: "left" | "right";
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <div className={`case-reel-divot case-reel-divot-${side}`}>
+      <button type="button" onClick={onClick} aria-label={label} className="case-reel-button">
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-3.5"
+        >
+          <path d={side === "left" ? "M15 5 L8 12 L15 19" : "M9 5 L16 12 L9 19"} />
+        </svg>
+      </button>
     </div>
   );
 }

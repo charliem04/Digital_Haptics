@@ -21,7 +21,7 @@ import { HeaderView } from "@/components/layout/Header";
 import { FooterView } from "@/components/layout/Footer";
 import { StickyBar } from "@/components/layout/StickyCta";
 import { Section } from "@/components/layout/Section";
-import { contactLinks, footerData, type NavLink } from "@/lib/nav";
+import { contactLinks, footerData, menuGroups, type NavLink } from "@/lib/nav";
 import { isOn } from "@/lib/flags";
 import { nav } from "@/lib/routes";
 import { site } from "@/site.config";
@@ -490,12 +490,17 @@ export default function StyleguidePage() {
           </h2>
           <p className="max-w-[40em] text-room-small text-muted">
             With every nav item, as it will look once the pages exist (these demo links all go
-            home). Below 1024px the demo header&rsquo;s menu button opens the full-screen menu, and
-            Escape closes it.
+            home). The demo header&rsquo;s round menu button opens the full menu, and Escape closes
+            it.
           </p>
         </div>
         <div className="border-y border-line">
-          <HeaderView links={DEMO_LINKS} cta={DEMO_CTA} contact={contactLinks()} />
+          <HeaderView
+            links={DEMO_LINKS}
+            groups={menuGroups()}
+            cta={DEMO_CTA}
+            contact={contactLinks()}
+          />
         </div>
         <FooterView
           data={{

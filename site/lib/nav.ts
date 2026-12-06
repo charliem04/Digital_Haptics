@@ -97,3 +97,50 @@ export function footerData(): FooterData {
     copyright: `© ${year} ${owner}`,
   };
 }
+
+/** A titled list of links in the menu (Services, Trades, Areas, Learn). */
+export type MenuGroup = { id: string; label: string; links: NavLink[] };
+
+/**
+ * The menu's groups (owner's request, 2026-12-06: one organised menu for
+ * desktop and mobile). Live links only; a group with none is left out.
+ * The main pages themselves come from headerLinks().
+ */
+export function menuGroups(): MenuGroup[] {
+  const aux = (href: string) => auxRoutes.find((r) => r.href === href);
+  const link = (href: string): NavLink[] => {
+    const r = aux(href);
+    return r && isLive(href) ? [{ href, label: r.label }] : [];
+  };
+  const services = liveNav().find((n) => n.href === "/services/");
+  const trades = aux("/trades/");
+
+  const groups: MenuGroup[] = [
+    {
+      id: "services",
+      label: "Services",
+      // The Services page itself is a main row already.
+      links: services ? liveChildren(services).map((c) => ({ href: c.href, label: c.label })) : [],
+    },
+    {
+      id: "trades",
+      label: "Trades",
+      links:
+        trades && isLive(trades.href)
+          ? [
+              { href: trades.href, label: "All trades" },
+              ...liveChildren(trades).map((c) => ({ href: c.href, label: c.label })),
+            ]
+          : [],
+    },
+    {
+      id: "areas",
+      label: "Service areas",
+      links: site.serviceArea.cities
+        .map((city) => ({ href: `/areas/${citySlug(city)}/`, label: city }))
+        .filter((l) => isLive(l.href)),
+    },
+    { id: "learn", label: "Learn", links: [...link("/blog/"), ...link("/how-its-built/")] },
+  ];
+  return groups.filter((g) => g.links.length > 0);
+}

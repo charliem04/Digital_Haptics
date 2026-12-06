@@ -2,31 +2,25 @@
  * ════════════════════════════════════════════════════════════════════
  *  THE CAL.COM SCHEDULER, embedded on /start/ (PLAN §5).
  *
- *  Click-to-load (decision D3). There is no site-wide cookie banner, so
- *  the scheduler, a third party that sets its own cookies, only loads
- *  when the visitor presses "Load the calendar". The direct link and
- *  the intake form are always there for anyone who would rather not.
+ *  Loads as soon as /start/ opens (owner's call, 2026-12-06; this
+ *  replaces decision D3's click-to-load button). The scheduler is a
+ *  third party that sets its own cookies; /privacy/ says so.
  *
- *  Pointing at or focusing the button opens the connection, so the
- *  handshake is usually done by the time the click lands. Once loaded,
- *  the iframe mounts when it is within a third of a screen, inside a
- *  box drawn at full size so nothing below it moves.
- *
- *  Nothing connects to the scheduler before the visitor reaches for the
- *  button: no preconnect in <head>, no lazy iframe waiting in the page.
+ *  Once the page is running, the connection is opened and the iframe
+ *  mounts straight away, not on scroll, so the calendar is usually
+ *  ready by the time the visitor reaches it. It sits in a box drawn at
+ *  full size, with a calendar-shaped placeholder, so nothing below it
+ *  moves when it paints.
  *
  * ════════════════════════════════════════════════════════════════════
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { site } from "@/site.config";
 import { bookingOrigins, bookingEmbedSrc, schedulerName } from "@/lib/booking";
-import { Button } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/tracking";
-
-/** Close enough that the visitor means to use it. */
-const MOUNT_MARGIN = "300px";
 
 /**
  * The scheduler URL, widened to string.
@@ -48,9 +42,8 @@ const bookingUrl: string = site.booking.calUrl;
  * fetch — a hardcoded host quietly warms the wrong one the first time
  * the scheduler changes.
  *
- * Idempotent per origin: it can be reached from a hover, a focus and
- * a click inside the same second. Re-appending would be litter in the head, not a second
- * connection.
+ * Idempotent per origin: a remount (say, a client-side visit back to
+ * /start/) finds the link already there.
  */
 function warmScheduler() {
   if (typeof document === "undefined") return;
@@ -71,20 +64,19 @@ function warmScheduler() {
 }
 
 export function BookingEmbed() {
-  /** The visitor pressed "Load the calendar". */
-  const [allowed, setAllowed] = useState(false);
-  /** Scrolled close enough to mount the iframe. */
-  const [near, setNear] = useState(false);
+  /** The page is running: mount the iframe. */
+  const [mounted, setMounted] = useState(false);
   /** The scheduler has actually painted, so the skeleton can go. */
   const [ready, setReady] = useState(false);
-  const boxRef = useRef<HTMLDivElement>(null);
 
-  /* ── Warm the connection once the visitor has asked for the embed.
-     The button's pointer/focus handlers usually got there first; this
-     covers a keyboard Enter with no prior focus event. */
+  /* ── Open the connection and mount the iframe on arrival. Client
+     side only, so the iframe's load event can't fire before React is
+     listening for it (the skeleton would never clear). */
   useEffect(() => {
-    if (allowed) warmScheduler();
-  }, [allowed]);
+    if (!bookingUrl) return;
+    warmScheduler();
+    setMounted(true);
+  }, []);
 
   /* ── booking_complete (PLAN §8) ─────────────────────────────────
      Cal.com's embed posts a message to the parent page when a booking
@@ -92,7 +84,6 @@ export function BookingEmbed() {
      // OPEN: confirm the event name against a real Cal.com booking once
      // the event URL is set (CONTENT_TODO.md). */
   useEffect(() => {
-    if (!allowed) return;
     const origins = bookingOrigins();
     const onMessage = (e: MessageEvent) => {
       if (!origins.includes(e.origin)) return;
@@ -103,141 +94,80 @@ export function BookingEmbed() {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [allowed]);
-
-  /* ── Mount on approach ───────────────────────────────────────────
-     Disconnects on the first hit; the answer cannot change back. */
-  useEffect(() => {
-    if (!bookingUrl) return;
-    const el = boxRef.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      // No observer: mount on arrival rather than never. The embed is
-      // still behind the load button, which is the part that matters.
-      setNear(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setNear(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: MOUNT_MARGIN }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-    // Re-observes when the gate opens, because the element the ref
-    // points at is a different one on each side of it.
-  }, [allowed]);
+  }, []);
 
   if (!bookingUrl) return null;
-
-  if (!allowed) {
-    return (
-      <div
-        ref={boxRef}
-        className="border border-dashed p-8 text-center rounded-panel border-line bg-raised"
-      >
-        <p className="font-body text-room-small text-muted">Booking calendar</p>
-        {/* Named, not "a scheduling service": agreeing to a third party
-            the visitor cannot identify is not agreement, and /privacy/
-            names the same one — both read schedulerName() from
-            lib/booking.ts, so swapping bookingUrl renames it in both. */}
-        <p className="mx-auto mt-3 max-w-[28.06em]">
-          The calendar is hosted by {schedulerName()}, which sets its own cookies. Load it here, or
-          open it in a new tab — your choice.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-          <Button
-            onClick={() => setAllowed(true)}
-            // The pointer arriving on the button is the earliest honest
-            // signal there is. By the time the click lands the
-            // handshake is usually done, so the iframe's first request
-            // goes out on an open connection.
-            onPointerEnter={warmScheduler}
-            onFocus={warmScheduler}
-          >
-            Load the calendar
-          </Button>
-          <Button
-            href={bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onPointerEnter={warmScheduler}
-            variant="ghost"
-          >
-            Open {schedulerName()} instead
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   // An iframe rather than the scheduler's widget script: same flow,
   // no third-party JavaScript running in the page's own context.
   const src = bookingEmbedSrc();
 
   return (
-    <div
-      ref={boxRef}
-      className="relative h-[760px] w-full overflow-hidden border md:h-[700px] rounded-panel border-line bg-raised"
-    >
-      {/* ── The wait ────────────────────────────────────────────────
-          The box is drawn at full size before anything arrives in it,
-          so the band never changes height and nothing below it moves
-          when the calendar paints.
+    <div className="flex flex-col gap-3">
+      <div className="relative h-[760px] w-full overflow-hidden border md:h-[700px] rounded-panel border-line bg-raised">
+        {/* ── The wait ────────────────────────────────────────────────
+            The box is drawn at full size before anything arrives in it,
+            so the band never changes height and nothing below it moves
+            when the calendar paints.
 
-          What fills it is the shape of the thing being fetched, not a
-          line of text in the middle of 760px of nothing. The scheduler
-          is a third party on someone else's servers and some of that
-          wait is not ours to remove; a rectangle that already looks
-          like a month of dates reads as nearly-here, where an empty
-          bordered box reads as broken and gets a reload — which
-          genuinely does make it slower, because the reload throws away
-          the connection this component spent the whole page opening.
+            What fills it is the shape of the thing being fetched, not a
+            line of text in the middle of 760px of nothing. The scheduler
+            is a third party on someone else's servers and some of that
+            wait is not ours to remove; a rectangle that already looks
+            like a month of dates reads as nearly-here, where an empty
+            bordered box reads as broken and gets a reload — which
+            genuinely does make it slower, because the reload throws away
+            the connection this component spent the whole page opening.
 
-          Marked aria-hidden and paired with an sr-only line: a screen
-          reader should hear that the calendar is loading, not a grid
-          of forty empty cells. */}
-      {!ready && (
-        <div className="absolute inset-0 p-8" aria-busy>
-          {/* The pulse is the only signal that a third-party request is
-              in flight, and it stops when the calendar lands.
-              deliberate-ignore decorative-motion */}
-          <div className="animate-pulse" aria-hidden>
-            <div className="h-3 w-40 bg-line" />
-            <div className="mt-8 grid grid-cols-7 gap-2">
-              {Array.from({ length: 7 }, (_, i) => (
-                <div key={`d${i}`} className="h-2 bg-line/60" />
-              ))}
-              {Array.from({ length: 35 }, (_, i) => (
-                <div key={i} className="aspect-square bg-line/40" />
-              ))}
+            Marked aria-hidden and paired with an sr-only line: a screen
+            reader should hear that the calendar is loading, not a grid
+            of forty empty cells. */}
+        {!ready && (
+          <div className="absolute inset-0 p-8" aria-busy>
+            {/* The pulse is the only signal that a third-party request is
+                in flight, and it stops when the calendar lands.
+                deliberate-ignore decorative-motion */}
+            <div className="animate-pulse" aria-hidden>
+              <div className="h-3 w-40 bg-line" />
+              <div className="mt-8 grid grid-cols-7 gap-2">
+                {Array.from({ length: 7 }, (_, i) => (
+                  <div key={`d${i}`} className="h-2 bg-line/60" />
+                ))}
+                {Array.from({ length: 35 }, (_, i) => (
+                  <div key={i} className="aspect-square bg-line/40" />
+                ))}
+              </div>
             </div>
+            <p className="mt-8 text-center font-body text-room-small text-muted">
+              Loading the booking calendar…
+            </p>
           </div>
-          <p className="mt-8 text-center font-body text-room-small text-muted">
-            Loading the booking calendar…
-          </p>
-        </div>
-      )}
+        )}
 
-      {near && (
-        <iframe
-          src={src}
-          title={`Book a call with ${site.name}`}
-          // Deliberately NOT lazy. Reaching this line already means the
-          // visitor allowed the embed and is within a third of a screen
-          // of it; deferring again is the behaviour this component was
-          // rewritten to remove.
-          loading="eager"
-          onLoad={() => setReady(true)}
-          className={`absolute inset-0 h-full w-full transition-opacity duration-200 ease-out ${
-            ready ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      )}
+        {mounted && (
+          <iframe
+            src={src}
+            title={`Book a call with ${site.name}`}
+            // Not lazy: the point is that it's ready before it's reached.
+            loading="eager"
+            onLoad={() => setReady(true)}
+            className={`absolute inset-0 h-full w-full transition-opacity duration-200 ease-out ${
+              ready ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        )}
+      </div>
+      {/* Told where it's used rather than in a site-wide banner (owner,
+          2026-12-06): this calendar is the only thing on the site that
+          sets third-party cookies. The privacy page says the same; both
+          name the scheduler through schedulerName(). */}
+      <p className="font-body text-room-small text-muted">
+        Calendar by {schedulerName()}, which may set its own cookies. See our{" "}
+        <Link href="/privacy/" className="text-text underline">
+          privacy policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }

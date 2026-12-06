@@ -77,7 +77,7 @@ export default function Home() {
 
       <div className="page-x relative z-10 flex flex-col gap-6 pb-40 pt-room-section-sm lg:gap-8 lg:pb-[clamp(200px,28vh,320px)] lg:pt-room-section">
         {work.length > 0 && (
-          <Pane id="proof">
+          <Pane id="proof" className="reel-notch-pane">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <SectionHead id="proof" label="Work" title="Recent work" />
               <MoreLink href="/work/">All case studies</MoreLink>

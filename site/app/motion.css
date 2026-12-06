@@ -794,57 +794,248 @@ html:is([data-motion-hover="glow"], [data-motion-hover="ring"]) [data-hover]:foc
     transform: translateY(8px);
   }
 }
+.menu-dialog[open]::backdrop {
+  animation: menu-backdrop-in 320ms ease-out both;
+}
+/* Closing (SiteMenu sets data-closing, then closes the dialog when the
+   sheet's animation ends): the rows fade first, the sheet shrinks back
+   up toward the menu button, and the blur clears. Faster than opening. */
+.menu-dialog[open][data-closing] .menu-sheet {
+  animation: menu-sheet-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.menu-dialog[open][data-closing] .menu-item {
+  animation: menu-item-out 140ms ease-in both;
+}
+.menu-dialog[open][data-closing]::backdrop {
+  animation: menu-backdrop-out 260ms ease-in both;
+}
+@keyframes menu-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+@keyframes menu-item-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes menu-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .menu-dialog[open] .menu-sheet,
-  .menu-dialog[open] .menu-item {
+  .menu-dialog[open] .menu-item,
+  .menu-dialog[open]::backdrop {
     animation: none;
   }
 }
 
-/* ── Case reel: an endless drift of case cards you can drag (CaseReel,
-   ReelViewport moves the track) ──────────────────────────────────── */
+/* ── Case reel: a still row of case cards you swipe or step through
+   (CaseReel, ReelViewport). A shallow, smooth notch is cut out of each
+   side of the section, level with the row, so the liquid shows through,
+   and a small white button sits in it, centred on the edge (owner's request and reference,
+   2026-12-06). ────────────────────────────────────────────────────── */
 .case-reel {
-  /* Bleed to the pane's edges, then fade the cards in and out there. */
-  margin-inline: -24px;
-  overflow: hidden;
-  cursor: grab;
-  /* Vertical swipes still scroll the page; sideways ones move the reel. */
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-}
-.case-reel[data-dragging] {
-  cursor: grabbing;
+  --reel-pad: 24px;
+  position: relative;
+  /* Cards are sized from the reel's width (cqw) so the next one always
+     peeks in on the right. */
+  container-type: inline-size;
+  /* Bleed to the pane's edges so the notches sit on them. */
+  margin-inline: calc(var(--reel-pad) * -1);
 }
 @media (min-width: 1024px) {
   .case-reel {
-    margin-inline: -40px;
+    --reel-pad: 40px;
   }
 }
-.case-reel-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
+.case-reel-scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--reel-pad);
+  padding-inline: var(--reel-pad);
+  scrollbar-width: none;
+  /* Only the right side previews the next card: the strip of padding on
+     the left fades out, so the card before the first one never shows. */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--reel-pad) - 16px),
+    #000 var(--reel-pad)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--reel-pad) - 16px),
+    #000 var(--reel-pad)
+  );
+}
+.case-reel-scroller::-webkit-scrollbar {
+  display: none;
+}
+.case-reel-scroller:focus {
+  outline: none;
 }
 .case-reel-list {
   display: flex;
-  flex: none;
+  gap: 24px;
+  width: max-content;
 }
-/* Gap as right padding, so both halves of the track are the same width
-   and the loop wraps exactly at the halfway point. */
+/* One card and a peek on phones, 2.3 on tablets, 3.3 on full screens:
+   whole cards from the left, then a slice of the next on the right. */
 .case-reel-list > li {
   flex: none;
-  width: clamp(272px, 78vw, 400px);
-  padding-right: 24px;
+  width: calc(100cqw - var(--reel-pad) - 64px);
+  scroll-snap-align: start;
 }
-.case-reel img {
-  -webkit-user-drag: none;
-  pointer-events: none;
+@media (min-width: 768px) {
+  .case-reel-list > li {
+    width: calc((100cqw - var(--reel-pad) - 48px) / 2.3);
+  }
 }
-.case-reel[data-dragging] a {
-  pointer-events: none;
+@media (min-width: 1280px) {
+  .case-reel-list > li {
+    width: calc((100cqw - var(--reel-pad) - 72px) / 3.3);
+  }
+}
+
+/* The notches: the glass pane of the section (page.tsx marks it
+   .reel-notch-pane) minus a curl at each side. ReelViewport sets
+   --notch-y to the row's middle, and data-notch once the row overflows;
+   before that nothing is cut. The buttons sit on the section itself,
+   outside the cut, so they stay whole. */
+.reel-notch-pane {
+  position: relative;
+}
+.reel-notch-pane[data-notch] > [data-glass-pane] {
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='100' viewBox='0 0 20 100'%3E%3Cpath d='M0 0C0 16 6 24 12 30C17 35 20 42 20 50C20 58 17 65 12 70C6 76 0 84 0 100Z'/%3E%3C/svg%3E")
+      left 0 top calc(var(--notch-y) - 50px) / 20px 100px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='100' viewBox='0 0 20 100'%3E%3Cpath d='M20 0C20 16 14 24 8 30C3 35 0 42 0 50C0 58 3 65 8 70C14 76 20 84 20 100Z'/%3E%3C/svg%3E")
+      right 0 top calc(var(--notch-y) - 50px) / 20px 100px no-repeat,
+    linear-gradient(#000, #000);
+  -webkit-mask-composite: xor, xor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='100' viewBox='0 0 20 100'%3E%3Cpath d='M0 0C0 16 6 24 12 30C17 35 20 42 20 50C20 58 17 65 12 70C6 76 0 84 0 100Z'/%3E%3C/svg%3E")
+      left 0 top calc(var(--notch-y) - 50px) / 20px 100px no-repeat exclude,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='100' viewBox='0 0 20 100'%3E%3Cpath d='M20 0C20 16 14 24 8 30C3 35 0 42 0 50C0 58 3 65 8 70C14 76 20 84 20 100Z'/%3E%3C/svg%3E")
+      right 0 top calc(var(--notch-y) - 50px) / 20px 100px no-repeat exclude,
+    linear-gradient(#000, #000);
+}
+
+/* The button in each notch: small, solid and white, centred on the
+   section's edge so it sits half in the curl, half over the liquid.
+   Its hit area is a full 44px. */
+.case-reel-divot {
+  position: absolute;
+  z-index: 2;
+  /* Mid-row on the section; mid-reel where there's no notched section. */
+  top: var(--notch-y, 50%);
+  translate: 0 -50%;
+}
+.case-reel-divot-left {
+  left: 0;
+  translate: -50% -50%;
+}
+.case-reel-divot-right {
+  right: 0;
+  translate: 50% -50%;
+}
+.case-reel-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgb(var(--card));
+  color: rgb(var(--text));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  transition:
+    background-color 160ms,
+    opacity 160ms,
+    scale 160ms;
+}
+.case-reel-button::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.case-reel-button:hover,
+.case-reel-button:focus-visible {
+  background: rgb(var(--amber));
+  color: rgb(var(--on-amber));
+}
+.case-reel-button:active {
+  scale: 0.92;
+}
+
+/* ── Proof cards (ProofCards): a grid from md up; on phones a row you
+   swipe that loops, one card at a time with the next peeking in on the
+   right, and the case reel's notched buttons (owner's request,
+   2026-12-06). The row holds the cards three times (two aria-hidden
+   copies); only phones show the copies. ──────────────────────────── */
+.proof-row {
+  display: grid;
+  gap: 16px;
+}
+.proof-row > ul {
+  display: contents;
+}
+@media (min-width: 768px) {
+  .proof-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .proof-row > .proof-copy {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .proof-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .proof-row {
+    /* One column per card, each card spanning the same row tracks. */
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    grid-template-rows: repeat(var(--proof-rows, 3), auto);
+    row-gap: 0;
+    /* Bleed to the pane's edges (its p-6), then pad back in. */
+    margin-inline: -24px;
+    padding-inline: 24px;
+    scroll-padding-inline: 24px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Like the case reel: the previous card never shows on the left. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 8px, #000 24px);
+    mask-image: linear-gradient(90deg, transparent 8px, #000 24px);
+  }
+  .proof-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* Each card's parts sit on the row's shared tracks, so the rings line
+     up across cards whatever the header above them holds. */
+  .proof-row .proof-card {
+    display: grid;
+    grid-row: span var(--proof-rows, 3);
+    grid-template-rows: subgrid;
+    row-gap: 24px;
+    scroll-snap-align: start;
+  }
 }
 
 /* ── Case study showcase: the desktop + phone screenshot pair ───────────
