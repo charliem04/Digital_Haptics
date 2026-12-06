@@ -61,7 +61,7 @@ holds still while scrolling) is also there as a demo, not shipped.
 
 - Every decorative box shadow is gone: the header bar and its links
   pill, the mobile menu sheet, the glass button and glass panes, the
-  device-phone mockups (and their hover lift), the zoomed screenshot,
+  device-phone mockups (the hover lift stays, without its shadow), the zoomed screenshot,
   the veil page transition. VISUAL_GUIDE already said "no drop shadows".
 - The proof guarantee keeps a solid 2px oxblood border (`.claim-border`).
   The light that ran round it was a conic gradient turned through a
