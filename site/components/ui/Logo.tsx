@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { site } from "@/site.config";
 import { cn } from "@/lib/cn";
+import { BrandMark } from "./BrandMark";
 
-/** Wordmark: a round amber mark and the name in Chakra Petch 700. Links home. */
+/** The round badge in amber and the name in Chakra Petch 700. Links home. */
 export function Logo({ className }: { className?: string }) {
   return (
     <Link
@@ -12,7 +13,7 @@ export function Logo({ className }: { className?: string }) {
         className
       )}
     >
-      <span aria-hidden className="block size-3.5 rounded-control bg-amber" />
+      <BrandMark className="logo-badge size-5 text-amber" />
       {/* Its own span, so the shrunk header can fold the name away. */}
       <span className="logo-name">{site.name}</span>
     </Link>

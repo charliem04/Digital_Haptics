@@ -61,6 +61,25 @@ const LIQUID = `data:image/svg+xml;base64,${Buffer.from(
   </svg>`
 ).toString("base64")}`;
 
+/**
+ * The round badge, small cut. Same paths as components/ui/BrandMark.tsx
+ * and docs/logo/final/masters/dh-symbol-small.svg; keep the three in step.
+ */
+const BADGE =
+  "M16 128A112 112 0 1 1 240 128A112 112 0 1 1 16 128ZM84 78H172A50 50 0 0 1 172 178H84A50 50 0 0 1 84 78Z";
+const BUBBLE = "M82 128A46 26 0 1 1 174 128A46 26 0 1 1 82 128Z";
+const badge = (fill) =>
+  `data:image/svg+xml;base64,${Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 224 224" width="224" height="224">` +
+      `<path fill="${fill}" fill-rule="evenodd" d="${BADGE}"/><path fill="${fill}" d="${BUBBLE}"/></svg>`
+  ).toString("base64")}`;
+const OXBLOOD = "#6E1A20";
+const BONE = "#F2ECE2";
+const img = (src, size, style = {}) => ({
+  type: "img",
+  props: { src, width: size, height: size, style },
+});
+
 /* ── tiny element helper (satori takes React-shaped objects) ──────── */
 const el = (type, style, children) => ({ type, props: { style, children } });
 
@@ -143,18 +162,7 @@ function card({ title, label }) {
           ),
           el("div", { display: "flex", alignItems: "center", justifyContent: "space-between" }, [
             el("div", { display: "flex", alignItems: "center" }, [
-              el(
-                "div",
-                {
-                  display: "flex",
-                  width: 22,
-                  height: 22,
-                  borderRadius: 11,
-                  background: C.amber,
-                  marginRight: 14,
-                },
-                []
-              ),
+              img(badge(C.amber), 32, { marginRight: 14 }),
               el(
                 "div",
                 {
@@ -175,8 +183,14 @@ function card({ title, label }) {
   );
 }
 
-function icon(size) {
-  const inner = Math.round(size * 0.5);
+/**
+ * tile: the apple-touch icon, a bone badge on an oxblood square (iOS
+ * rounds the corners itself). Otherwise the favicon.ico fallback: the
+ * oxblood badge on a clear ground (modern browsers take app/icon.svg,
+ * which also switches to cream in dark mode).
+ */
+function icon(size, { tile = false } = {}) {
+  const mark = Math.round(size * (tile ? 0.72 : 1));
   return el(
     "div",
     {
@@ -185,9 +199,9 @@ function icon(size) {
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      background: C.room,
+      ...(tile ? { background: OXBLOOD } : {}),
     },
-    [el("div", { width: inner, height: inner, borderRadius: inner / 2, background: C.amber }, [])]
+    [img(badge(tile ? BONE : OXBLOOD), mark)]
   );
 }
 
@@ -237,7 +251,7 @@ export async function renderOg() {
     );
   }
 
-  writeFileSync(join(OUT, "apple-touch-icon.png"), await png(icon(180), 180, 180));
+  writeFileSync(join(OUT, "apple-touch-icon.png"), await png(icon(180, { tile: true }), 180, 180));
   writeFileSync(
     join(OUT, "favicon.ico"),
     ico([
