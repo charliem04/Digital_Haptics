@@ -202,9 +202,13 @@ export function buildCsp(env = process.env) {
   ].join("; ");
 }
 
-/** Every https origin referenced anywhere in the built output. */
+/**
+ * Every https origin referenced anywhere in the built output, mapped to
+ * where it was first seen (file and surrounding text), so a failure says
+ * where to look.
+ */
 function originsInBuild(dir = "out") {
-  const found = new Set();
+  const found = new Map();
   const walk = (d) => {
     for (const name of readdirSync(d)) {
       const p = join(d, name);
@@ -224,9 +228,11 @@ function originsInBuild(dir = "out") {
         continue;
       }
       if (!/\.(html|js|css|json|txt|xml)$/.test(name)) continue;
-      for (const m of readFileSync(p, "utf8").matchAll(/https:\/\/[a-zA-Z0-9.-]+[a-zA-Z0-9]/g)) {
+      const text = readFileSync(p, "utf8");
+      for (const m of text.matchAll(/https:\/\/[a-zA-Z0-9.-]+[a-zA-Z0-9]/g)) {
         const o = origin(m[0]);
-        if (o) found.add(o);
+        if (o && !found.has(o))
+          found.set(o, `${p}: ${text.slice(Math.max(0, m.index - 60), m.index + 80)}`);
       }
     }
   };
@@ -245,7 +251,8 @@ function originsInBuild(dir = "out") {
  */
 function checkDrift(csp) {
   const allowed = new Set([...csp.matchAll(/https:\/\/[a-zA-Z0-9.*-]+/g)].map((m) => m[0]));
-  const unaccounted = [...originsInBuild()].filter((o) => {
+  const seen = originsInBuild();
+  const unaccounted = [...seen.keys()].filter((o) => {
     if (LINK_ONLY.has(o) || INERT.has(o) || PRECONNECT_ONLY.has(o)) return false;
     if (allowed.has(o)) return false;
     // Wildcard entries such as https://*.googleusercontent.com
@@ -256,7 +263,7 @@ function checkDrift(csp) {
     }
     return true;
   });
-  return unaccounted;
+  return unaccounted.map((o) => ({ origin: o, where: seen.get(o) }));
 }
 
 export function applyCsp(env = process.env) {
@@ -275,7 +282,7 @@ export function applyCsp(env = process.env) {
   if (drift.length) {
     console.error(
       "[csp] Origins in the build that the policy does not cover:\n" +
-        drift.map((o) => `        ${o}`).join("\n") +
+        drift.map((d) => `        ${d.origin}\n          in ${d.where}`).join("\n") +
         "\n      Add each to the policy in scripts/csp.mjs, or to LINK_ONLY\n" +
         "      if it is only ever an href a person clicks."
     );
