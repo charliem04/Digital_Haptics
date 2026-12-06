@@ -95,7 +95,7 @@ function Seal({ figure, label }: { figure: string; label: string }) {
 
 /**
  * The score promise beside the header (spec 2026-12-04 body polish §2):
- * white with an oxblood light tracing its border (.trace-border), so it
+ * white with a solid oxblood border (.claim-border), so it
  * reads as the one claim on the page, with two badges that say it
  * before the sentence does.
  */
@@ -103,7 +103,7 @@ function Guarantee() {
   return (
     <aside
       aria-labelledby="proof-guarantee"
-      className="trace-border flex flex-col gap-5 rounded-panel p-5 text-text sm:flex-row sm:items-center lg:p-6"
+      className="claim-border flex flex-col gap-5 rounded-panel p-5 text-text sm:flex-row sm:items-center lg:p-6"
     >
       <div className="flex shrink-0 gap-4" aria-hidden>
         <Seal figure="90+" label="Every score" />

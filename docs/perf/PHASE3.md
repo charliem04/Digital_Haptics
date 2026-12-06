@@ -43,3 +43,32 @@ highlights are a touch softer; under the veil the difference is slight.
 
 **To confirm on the laptop**, plugged in: `/services/?perf&sweep`. The
 "full-size liquid" row is the old cost; "as shipped" is the new one.
+
+## The sweep can't see hand scrolling
+
+On Home the sweep ran every row at 60 fps, 0% late, the full-size
+liquid included, while scrolling by hand still stuttered. The sweep
+scrolls from script, 8 px a frame, and times main-thread frames. A wheel
+or trackpad scroll is run by the compositor, which has to paint newly
+revealed content into tiles; at 3823×2104 device pixels a quick scroll
+needs a lot of it, and when raster falls behind, frames drop where no
+script timer can see them. Paint cost is the suspect, so `?perf&off=`
+gained `squircle` (round corners) and `shadow` (no box shadows) for hand
+tests with Edge's Frame Rendering Stats. `?perf&scrollpause` (the liquid
+holds still while scrolling) is also there as a demo, not shipped.
+
+## Fix 2: no shadows, a still guarantee border (owner's pick)
+
+- Every decorative box shadow is gone: the header bar and its links
+  pill, the mobile menu sheet, the glass button and glass panes, the
+  device-phone mockups (and their hover lift), the zoomed screenshot,
+  the veil page transition. VISUAL_GUIDE already said "no drop shadows".
+- The proof guarantee keeps a solid 2px oxblood border (`.claim-border`).
+  The light that ran round it was a conic gradient turned through a
+  registered custom property, which the browser can't hand to the GPU:
+  it repainted the card and its two-layer glow on the main thread every
+  frame, forever. The glow is gone too.
+- Kept: `.liquid-cutout`'s 200vmax spread, which paints the section
+  around a rounded window onto the liquid (structural, not decoration),
+  and the hover style's 2px inset ring.
+- Focus outlines are `outline`, not shadows, so they're untouched.

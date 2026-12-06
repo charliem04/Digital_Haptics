@@ -173,7 +173,7 @@ export default function CasePage({ params }: { params: { slug: string } }) {
                 className={cn(
                   FRAME,
                   // Corners scale with the shot, so it never looks like a pill.
-                  "device-phone absolute right-0 top-[var(--phone-top)] z-10 w-[25%] rounded-[clamp(12px,3vw,28px)] shadow-[0_24px_60px_-18px_rgb(0_0_0/0.85)]"
+                  "device-phone absolute right-0 top-[var(--phone-top)] z-10 w-[25%] rounded-[clamp(12px,3vw,28px)]"
                 )}
               >
                 <Image
