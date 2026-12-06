@@ -154,7 +154,7 @@ Guides and service area are no longer on Home; they live at `/blog/` and `/areas
   4. Systems running (which automations are active)
   5. Results. **Placeholders only until real numbers are provided.**
   6. Next case study link + CTA
-- **Candidate case studies (confirm permission with each client before publishing):** CTL Pro Construction (roofing), Douet A/C (HVAC), DA Plumbing, Coastal Construction Services (dirt work), Stan's Tire and Automotive
+- **Case studies:** CTL Pro Construction (roofing), DA Plumbing, Coastal Construction Services (dirt work), Matt Guidry (video). Douet A/C and Stan's Tire and Automotive were dropped (projects scrapped, 2026-12-05).
 
 ### Services `/services` and sub-pages
 - Overview: service cards + "most clients combine both" note (**flag on:** three cards, "combine all three")

@@ -74,7 +74,7 @@ All three written and published 2026-11-22. CTL is labeled as a demo.
 | 10 | Prices | Websites from $1,000 · Local SEO from $100/mo · 🚩 Automations from $500/mo |
 | 11 | Budget ranges | Under $1k / $1k–$2k / $2k–$5k / $5k–$10k / $10k+ (field now shown on the form) |
 | 12 | Timelines | As soon as possible / Within 2 weeks / In the next 1–3 months / Later this year / Just exploring |
-| 13 | Case studies to show | CTL Pro Construction, Coastal Construction Services, DA Plumbing (permission recorded; Douet A/C and Stan's stay hidden) |
+| 13 | Case studies to show | CTL Pro Construction, Coastal Construction Services, DA Plumbing, Matt Guidry (permission recorded; Douet A/C and Stan's dropped 2026-12-05, projects scrapped) |
 | 14 | Their towns | CTL: Broussard/Lafayette · Coastal: New Iberia · DA Plumbing: Scott (rest is open item A) |
 | 15 | Draft copy | Approved for now; updated as new info comes in |
 | 20 | Attorney review | Skipped, by your call. The "pending review" notice is removed from the legal pages. |
