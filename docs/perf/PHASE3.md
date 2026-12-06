@@ -78,5 +78,20 @@ So on this laptop the visible stutter was paint cost, not the liquid:
 the shadows and the guarantee's running light. The liquid's scene cap on
 Home (520k) stays as it is, and `?perf&scrollpause` stays a probe only.
 
-Still open from the audit: the score rings re-render through React on
-every frame while they count up (fix 4 of the original list).
+## Fix 3: score rings without a React render per frame
+
+Each of Home's 12 rings called `setState` every frame for its 1.6 s
+count, so a row of four meant four React renders a frame, exactly while
+scrolling past them. Now (`components/home/ScoreRing.tsx`):
+
+- The fill and the colour steps are Web Animations, set up once when the
+  ring comes into view. The fill uses countAt's ease-out cubic as a CSS
+  curve; the colour jumps from red to yellow to green at the moments the
+  number reaches 50 and 90, and the stroke stays hidden until it reaches 1.
+- A small loop writes the number straight into its element, only when it
+  changes. React renders the final reading once and never again.
+- Same look and timing; the server HTML still holds the final scores, and
+  reduced motion still shows them as they are.
+
+Checked in the pane: "Speed 84" counts 0 → 84 with the fill in step
+(53 shows 53% of the ring), red turns yellow past 50, and it rests on 84.
