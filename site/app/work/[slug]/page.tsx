@@ -173,7 +173,7 @@ export default function CasePage({ params }: { params: { slug: string } }) {
                 className={cn(
                   FRAME,
                   // Corners scale with the shot, so it never looks like a pill.
-                  "device-phone absolute right-0 top-[var(--phone-top)] z-10 w-[25%] rounded-[clamp(12px,3vw,28px)] shadow-[0_24px_60px_-18px_rgb(0_0_0/0.85)]"
+                  "device-phone absolute right-0 top-[var(--phone-top)] z-10 w-[25%] rounded-[clamp(12px,3vw,28px)]"
                 )}
               >
                 <Image
@@ -213,7 +213,7 @@ export default function CasePage({ params }: { params: { slug: string } }) {
               {meta.results.map((r) => (
                 <div
                   key={r.label}
-                  className="flex flex-col-reverse gap-2 rounded-panel border border-text/[0.14] p-5"
+                  className="flex flex-col-reverse gap-2 rounded-panel border border-text/[0.14] bg-card p-5"
                 >
                   <dt className="text-room-small text-muted">{r.label}</dt>
                   <dd className="font-body text-[clamp(1.375rem,2vw,1.75rem)] font-medium leading-tight text-amber">
@@ -249,7 +249,7 @@ export default function CasePage({ params }: { params: { slug: string } }) {
                   {next.client} — {next.trade}
                 </span>
               </span>
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover:border-text">
+              <span className="arrow-circle size-12">
                 <Arrow className="size-4" />
               </span>
             </Link>

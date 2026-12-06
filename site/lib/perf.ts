@@ -13,14 +13,27 @@
  *                                blur    every backdrop-filter
  *                                reel    Home's drifting case reel
  *                                nav     the header's resize animation
- *    ?perf&scale=0.2&blobs=6&dpr=1&px=3000000&fps=60&gov=off&tier=phone
+ *                                squircle  squircle corners (round instead)
+ *                                shadow  every box shadow
+ *    ?perf&scrollpause           the liquid holds still while the page scrolls
+ *    ?perf&scale=0.2&blobs=6&dpr=1&px=3000000&scene=200000&fps=60&gov=off&tier=phone
  *                                try liquid settings without rebuilding
  *
  *  Read once per page load. Safe on the server: returns null there.
  * ════════════════════════════════════════════════════════════════════
  */
 
-export const PERF_LAYERS = ["liquid", "motion", "trim", "glow", "blur", "reel", "nav"] as const;
+export const PERF_LAYERS = [
+  "liquid",
+  "motion",
+  "trim",
+  "glow",
+  "blur",
+  "reel",
+  "nav",
+  "squircle",
+  "shadow",
+] as const;
 export type PerfLayer = (typeof PERF_LAYERS)[number];
 
 /** Per-visit overrides for the liquid renderer. Unset keeps the default. */
@@ -30,6 +43,8 @@ export type LiquidOverrides = {
   maxDpr?: number;
   /** Canvas pixel budget. */
   maxCanvasPixels?: number;
+  /** Ray-march pixel cap (the scene, before the upscale). */
+  maxScenePixels?: number;
   /** Frame-rate cap (240 is effectively uncapped). */
   fps?: number;
   /** false switches off the runtime step-down and freeze. */
@@ -43,6 +58,8 @@ export type LiquidOverrides = {
 export type PerfFlags = {
   off: ReadonlySet<PerfLayer>;
   liquid: LiquidOverrides;
+  /** The liquid holds still while the page scrolls (scrollPause.ts). */
+  scrollPause: boolean;
 };
 
 let cached: PerfFlags | null | undefined;
@@ -67,11 +84,13 @@ export function perfFlags(): PerfFlags | null {
   const tier = params.get("tier");
   cached = {
     off,
+    scrollPause: params.has("scrollpause"),
     liquid: {
       renderScale: num(params.get("scale"), 0.05, 1),
       blobCount: num(params.get("blobs"), 1, 16),
       maxDpr: num(params.get("dpr"), 0.5, 3),
       maxCanvasPixels: num(params.get("px"), 100_000, 50_000_000),
+      maxScenePixels: num(params.get("scene"), 10_000, 5_000_000),
       fps: num(params.get("fps"), 5, 240),
       governor: params.get("gov") === "off" ? false : undefined,
       tier: tier === "phone" || tier === "desktop" ? tier : undefined,

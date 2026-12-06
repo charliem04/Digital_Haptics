@@ -26,7 +26,6 @@ import {
 
 const RAMP_SIZE = 256;
 const CAMERA_DISTANCE = 3.4;
-const MAX_SCENE_PIXELS = 520_000;
 
 const VERTEX = `#version 300 es
 #define varying out
@@ -424,6 +423,14 @@ export class LiquidEngine {
     gl.uniform1f(g("uGrain"), this.look.grainAmount);
     gl.uniform1f(g("uGrainSize"), this.look.grainSize);
     gl.uniform1f(g("uGrainSeed"), (Math.floor(this.clock * this.look.grainFps) % 4096) + 1);
+    const veil = this.settings.veil;
+    gl.uniform4f(
+      g("uVeil"),
+      (veil?.rgb[0] ?? 0) / 255,
+      (veil?.rgb[1] ?? 0) / 255,
+      (veil?.rgb[2] ?? 0) / 255,
+      veil?.amount ?? 0
+    );
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (timer && query) {
       gl.endQuery(timer.ext.TIME_ELAPSED_EXT);
@@ -438,7 +445,8 @@ export class LiquidEngine {
     const bufferH = this.height * this.dpr;
     let scale = clamp(this.scale, 0.1, 1);
     const pixels = bufferW * bufferH * scale * scale;
-    if (pixels > MAX_SCENE_PIXELS) scale *= Math.sqrt(MAX_SCENE_PIXELS / pixels);
+    const most = this.settings.maxScenePixels;
+    if (pixels > most) scale *= Math.sqrt(most / pixels);
     const w = Math.max(16, Math.round(bufferW * scale));
     const h = Math.max(16, Math.round(bufferH * scale));
     if (w === this.sceneW && h === this.sceneH) return;

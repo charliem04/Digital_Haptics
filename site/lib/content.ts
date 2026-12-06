@@ -79,9 +79,27 @@ export function getServices(): Service[] {
     .map(({ flag: _flag, ...s }) => s);
 }
 
-/** Every live service except Care, which Home shows as its own band. */
-export function getCoreServices(): Service[] {
-  return getServices().filter((s) => s.slug !== "care");
+/**
+ * Live priced services in their two groups (spec 2026-12-04 body polish
+ * §3), in data order, with Care first among the monthly ones. Services
+ * that are included rather than sold (Local SEO) sit in neither.
+ */
+export function getPricedServices(): { oneTime: Service[]; monthly: Service[] } {
+  const priced = getServices().filter((s) => s.billing && !s.includedWith);
+  const monthly = priced.filter((s) => s.billing === "monthly");
+  return {
+    oneTime: priced.filter((s) => s.billing === "one-time"),
+    monthly: [
+      ...monthly.filter((s) => s.slug === "care"),
+      ...monthly.filter((s) => s.slug !== "care"),
+    ],
+  };
+}
+
+/** A service's price line: "From $1,000 per project", "$100 per month", or what it's included with. */
+export function priceLine(s: Service): string {
+  if (s.includedWith) return s.includedWith;
+  return `${s.fixedPrice ? "" : "From "}${s.priceFrom} ${s.priceUnit}`;
 }
 
 /** Care, when this build shows it. */

@@ -29,6 +29,7 @@ const config: Config = {
       inherit: "inherit",
       room: rgb("room"),
       surface: rgb("surface"),
+      card: rgb("card"),
       raised: rgb("raised"),
       line: rgb("line"), // decorative dividers only
       text: rgb("text"),

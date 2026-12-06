@@ -56,7 +56,7 @@ const VARIANTS: Record<Variant, string> = {
   ghost: "border border-text text-text hover:bg-raised hover:text-text",
   // For use on amber (the lead pricing card): see-through, frosted.
   glass:
-    "border border-[rgb(255_255_255/0.45)] bg-[rgb(255_255_255/0.25)] text-on-amber shadow-[inset_0_1px_0_rgb(255_255_255/0.55),0_8px_24px_-12px_rgb(0_0_0/0.35)] backdrop-blur-md hover:bg-[rgb(255_255_255/0.36)]",
+    "border border-[rgb(255_255_255/0.45)] bg-[rgb(255_255_255/0.25)] text-on-amber backdrop-blur-md hover:bg-[rgb(255_255_255/0.36)]",
 };
 
 const ARROW: Record<Variant, string | null> = {

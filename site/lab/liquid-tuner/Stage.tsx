@@ -39,6 +39,8 @@ function settingsFor(command: StageCommand): LiquidSettings {
     maxDpr: live.maxDpr,
     maxCanvasPixels: live.maxCanvasPixels,
     fps: live.fps,
+    maxScenePixels: live.maxScenePixels,
+    veil: null,
   };
 }
 

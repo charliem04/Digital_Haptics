@@ -152,6 +152,34 @@ html[data-motion-text="words"] p[data-mt-state="in"] {
 }
 
 /* sweep */
+/* A mask paints only inside the element's box, so descenders and
+   accents that hang past a tight line-height (g, y, p, É) were cut off
+   until the reveal settled and the mask came off. Pad the box while the
+   mask is on, and cancel the padding with an equal negative margin, so
+   the glyphs sit inside the mask and nothing moves. Only the bottom edge,
+   where the clipping shows, and never on an element that sets its own
+   bottom padding or margin (that would shift it while the mask is on). */
+html[data-motion-text="sweep"]
+  :is([data-mt-state], [data-wt="in"]):not(
+    [class^="p-"],
+    [class*=" p-"],
+    [class*=":p-"],
+    [class^="py-"],
+    [class*=" py-"],
+    [class*=":py-"],
+    [class^="pb-"],
+    [class*=" pb-"],
+    [class*=":pb-"],
+    [class^="mb-"],
+    [class*=" mb-"],
+    [class*=":mb-"],
+    [class^="my-"],
+    [class*=" my-"],
+    [class*=":my-"]
+  ) {
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
 html[data-motion-text="sweep"] [data-mt-state] {
   -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
   mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
@@ -744,9 +772,6 @@ html:is([data-motion-hover="glow"], [data-motion-hover="ring"]) [data-hover]:foc
 }
 .menu-sheet {
   background-color: rgb(var(--room) / 0.78);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 24px 60px -20px rgb(0 0 0 / 0.7);
   backdrop-filter: blur(24px) saturate(1.4);
 }
 .menu-dialog[open] .menu-sheet {
@@ -835,9 +860,7 @@ html:is([data-motion-hover="glow"], [data-motion-hover="ring"]) [data-hover]:foc
     animation:
       device-phone-in 1000ms 260ms cubic-bezier(0.22, 1, 0.36, 1) both,
       device-float 6s 1.4s ease-in-out infinite alternate;
-    transition:
-      translate 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 420ms ease;
+    transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   /* Waiting below the screen (MotionRuntime): held at its first frame,
      then rewound and played once scrolled into view. Pausing, not
@@ -854,7 +877,6 @@ html:is([data-motion-hover="glow"], [data-motion-hover="ring"]) [data-hover]:foc
      would come back in one frame as the zoom closes. */
   .device-pair:hover:not([data-zooming]) .device-phone {
     translate: 0 -10px;
-    box-shadow: 0 36px 80px -20px rgb(0 0 0 / 0.9);
   }
 }
 @keyframes device-desk-in {
@@ -951,7 +973,6 @@ html[data-motion-page="glide"] .motion-page[data-phase="reveal"] {
 html[data-motion-page="veil"] .motion-page {
   background: linear-gradient(to bottom, rgb(245 162 84 / 0.22), rgb(245 162 84 / 0) 22%),
     rgb(var(--room) / 0.62);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
   -webkit-backdrop-filter: blur(22px) saturate(1.3);
   backdrop-filter: blur(22px) saturate(1.3);
 }
@@ -1003,5 +1024,124 @@ html[data-motion-page="ripple"] .motion-page[data-phase="reveal"] {
   }
   to {
     clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%));
+  }
+}
+
+/* ── Intro: wordmark and line, Home's first load (spec 2026-12-04 §5.2)
+   components/home/Intro.tsx. CSS owns the clock, so the overlay clears
+   by 3s even if no app script runs; IntroHandoff adds the counter, the
+   flight onto the header logo ([data-intro="flight"]) and skip. Hidden
+   unless the pre-paint script set html[data-intro="on"]: React never
+   runs that script on a client-side visit, so going back to Home
+   doesn't replay it.
+   Expo-out throughout (ease.expo, lib/motion.ts). */
+.intro {
+  display: none;
+}
+html[data-intro="on"] .intro,
+html[data-intro="flight"] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--room));
+}
+html[data-intro="on"] .intro {
+  animation: intro-out 600ms cubic-bezier(0.16, 1, 0.3, 1) 2400ms forwards;
+}
+.intro-box {
+  position: relative;
+}
+.intro-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0;
+}
+.intro-mark {
+  display: block;
+  font-size: clamp(44px, 8vw, 104px);
+  line-height: 1;
+  color: rgb(var(--text));
+  white-space: nowrap;
+  transform-origin: 0 0;
+  animation: intro-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+.intro-line {
+  display: block;
+  height: 2px;
+  margin-top: 14px;
+  background: rgb(var(--amber));
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation:
+    intro-fill 1500ms cubic-bezier(0.65, 0, 0.35, 1) 550ms forwards,
+    intro-fade 350ms ease-out 2150ms forwards;
+}
+.intro-count {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--amber));
+  animation: intro-fade 350ms ease-out 2150ms forwards;
+}
+/* The header's name waits under the overlay, then takes over from the
+   wordmark. Held by the same clock, so it can never stay hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-intro="on"] .site-header .logo-name {
+    animation: intro-hold 2900ms steps(1, end) both;
+  }
+}
+/* In flight the overlay's paper fades while the wordmark stays whole. */
+html[data-intro="flight"] .intro {
+  animation: intro-paper 900ms cubic-bezier(0.16, 1, 0.3, 1) 350ms forwards;
+}
+html[data-intro="flight"] .site-header .logo-name {
+  opacity: 0;
+}
+html[data-intro="flight"] .intro-mask {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
+@keyframes intro-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes intro-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes intro-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-paper {
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes intro-hold {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

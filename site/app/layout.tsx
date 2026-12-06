@@ -83,7 +83,11 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
+    // suppressHydrationWarning: the Home intro's pre-paint script sets
+    // data-intro on <html> before React hydrates (components/home/Intro.tsx).
+    // It covers this element's own attributes only.
     <html
+      suppressHydrationWarning
       lang="en"
       className={`${display.variable} ${body.variable}`}
       data-motion-page={motionConfig.page}

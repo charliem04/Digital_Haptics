@@ -292,7 +292,7 @@ export function ZoomShot({
         {/* The copy that glides: its box is animated, the image just fills it. */}
         <div
           ref={frame}
-          className="fixed overflow-hidden border border-text/[0.14] bg-room shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] origin-top-left will-change-transform"
+          className="fixed overflow-hidden border border-text/[0.14] bg-room origin-top-left will-change-transform"
         >
           {/* The image is set when opened, from the screenshot's own source. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

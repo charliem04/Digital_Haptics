@@ -23,7 +23,7 @@ export function ServiceCard({
     <Panel
       as={Link}
       href={`/services/${service.slug}/`}
-      fill="clear"
+      fill="card"
       widget
       className={cn(
         "block h-full no-underline text-text",
@@ -36,13 +36,19 @@ export function ServiceCard({
       <p className="text-room-body text-muted">{service.short}</p>
       {detailed && (
         <>
-          <p className="font-body text-room-small text-muted">
-            From{" "}
-            <span className="text-[1.75rem] font-medium leading-none text-amber">
-              {service.priceFrom}
-            </span>{" "}
-            {service.priceUnit}
-          </p>
+          {service.includedWith ? (
+            <p className="font-body text-room-small font-medium text-amber">
+              {service.includedWith}
+            </p>
+          ) : (
+            <p className="font-body text-room-small text-muted">
+              {service.fixedPrice ? "" : "From "}
+              <span className="text-[1.75rem] font-medium leading-none text-amber">
+                {service.priceFrom}
+              </span>{" "}
+              {service.priceUnit}
+            </p>
+          )}
           <ul className="flex flex-col gap-2.5 border-t border-line pt-5 text-room-small text-muted">
             {service.included.slice(0, 3).map((item) => (
               <li key={item} className="flex items-start gap-2.5">

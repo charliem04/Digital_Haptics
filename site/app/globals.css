@@ -13,6 +13,7 @@
 :root {
   --room: 242 236 226; /* #F2ECE2  page ground, header, input fill */
   --surface: 226 213 192; /* #E2D5C0  alternate sections, form, footer */
+  --card: 255 255 255; /* #FFFFFF  solid cards (body polish 2026-12-04) */
   --raised: 211 194 166; /* #D3C2A6  cards, disabled fills */
   --line: 166 149 123; /* #A6957B  decorative dividers only */
   --text: 21 16 12; /* #15100C  headings, body, focus ring */
@@ -28,6 +29,7 @@
 .on-liquid {
   --room: 42 18 21; /* #2A1215 */
   --surface: 53 23 27; /* #35171B */
+  --card: 53 23 27; /* = surface: no white cards in the dark liquid */
   --raised: 67 32 39; /* #432027 */
   --line: 99 56 64; /* #633840 */
   --text: 246 238 228; /* #F6EEE4 */
@@ -154,6 +156,21 @@ a {
   }
 }
 
+/* ── ARROW CIRCLE ────────────────────────────────────────────────────
+   The round arrow button at the end of a card or row (owner's request,
+   2026-12-04): white at rest, oxblood with a cream arrow while its link
+   is hovered, focused or pressed. Size it with size-9/10/12 where used. */
+@layer components {
+  .arrow-circle {
+    @apply flex shrink-0 items-center justify-center rounded-control border border-line bg-card text-text transition-colors duration-[160ms];
+  }
+  a:hover .arrow-circle,
+  a:focus-visible .arrow-circle,
+  a:active .arrow-circle {
+    @apply border-amber bg-amber text-on-amber;
+  }
+}
+
 /* ── HEADER ──────────────────────────────────────────────────────────
    Sticky "islands" header (components/layout/Header.tsx). Its box stays
    80px tall in every state, so the page never shifts; only the bar
@@ -167,7 +184,8 @@ a {
 
    No backdrop blur (perf, docs/perf/PHASE2.md): blurring the moving page
    under a bar that resizes on every scroll reversal dropped frames on
-   integrated GPUs. A denser tint keeps the text behind it out of view. */
+   integrated GPUs. A denser tint keeps the text behind it out of view.
+   No shadows either (perf Phase 3, VISUAL_GUIDE: no drop shadows). */
 .site-header,
 .site-header-static {
   position: relative;
@@ -188,17 +206,13 @@ a {
   border: 1px solid transparent;
   border-radius: 9999px;
   background-color: rgb(var(--room) / 0);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0),
-    0 12px 32px -12px rgb(0 0 0 / 0);
   transition:
     height 560ms var(--header-ease),
     max-width 560ms var(--header-ease),
     margin 560ms var(--header-ease),
     padding 560ms var(--header-ease),
     background-color 400ms ease,
-    border-color 400ms ease,
-    box-shadow 400ms ease;
+    border-color 400ms ease;
   --header-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .site-header-links {
@@ -206,28 +220,20 @@ a {
   border: 1px solid rgb(var(--text) / 0.12);
   border-radius: 9999px;
   background-color: rgb(var(--room) / 0.8);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 12px 32px -12px rgb(0 0 0 / 0.6);
   transition:
     background-color 400ms ease,
-    border-color 400ms ease,
-    box-shadow 400ms ease;
+    border-color 400ms ease;
 }
 
 .site-header:is([data-nav-state="compact"], [data-nav-state="full"]) .site-header-bar {
   margin-top: 10px;
   border-color: rgb(var(--text) / 0.12);
   background-color: rgb(var(--room) / 0.85);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 12px 32px -12px rgb(0 0 0 / 0.6);
 }
 /* Inside the glass bar the links lose their own pill. */
 .site-header:is([data-nav-state="compact"], [data-nav-state="full"]) .site-header-links {
   border-color: transparent;
   background-color: rgb(var(--room) / 0);
-  box-shadow: none;
 }
 /* Compact: tiny buttons. The logo folds to its amber dot, the links
    shrink to small type, and "Start a Project" folds to a round amber
@@ -357,8 +363,27 @@ html[data-perf-off~="nav"] .site-header,
 html[data-perf-off~="nav"] .site-header * {
   transition: none !important;
 }
+/* Paint cost while scrolling by hand (perf Phase 3). */
+html[data-perf-off~="squircle"] * {
+  corner-shape: round !important;
+}
+html[data-perf-off~="shadow"] *,
+html[data-perf-off~="shadow"] *::before,
+html[data-perf-off~="shadow"] *::after {
+  box-shadow: none !important;
+}
 html[data-perf-off~="blur"] *,
 html[data-perf-off~="blur"] *::backdrop {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* ── CLAIM BORDER ────────────────────────────────────────────────────
+   The proof guarantee's solid oxblood edge, so it reads as the one claim
+   on the page. It was a light running round the border over a glow; both
+   went for perf (docs/perf/PHASE3.md, owner's pick 2026-12-05): the
+   turning gradient repainted the card on the main thread every frame. */
+.claim-border {
+  border: 2px solid rgb(var(--amber));
+  background-color: rgb(var(--card));
 }

@@ -34,7 +34,7 @@ export default function TradesPage() {
                 <Panel
                   as={Link}
                   href={`/trades/${t.slug}/`}
-                  fill="clear"
+                  fill="card"
                   widget
                   className="flex w-full rounded-panel border border-text/[0.14] no-underline text-text transition-colors duration-200 hover:border-text/40"
                   innerClassName="flex w-full flex-col gap-4 p-6 lg:p-8"
@@ -43,7 +43,7 @@ export default function TradesPage() {
                   <p className="flex-1 text-room-body text-muted">{t.lead}</p>
                   <span className="flex items-center justify-between gap-4 font-body text-room-small font-medium">
                     Websites for {t.audience}
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-line transition-colors duration-[160ms] group-hover/panel:border-text">
+                    <span className="arrow-circle size-10">
                       <Arrow className="size-3.5" />
                     </span>
                   </span>

@@ -15,6 +15,8 @@ const FILLS = {
   raised: "bg-raised",
   field: "bg-room",
   clear: "bg-transparent",
+  // Solid white: info boxes inside a glass pane (owner's request, 2026-12-04).
+  card: "bg-card",
 } as const;
 
 export type PanelFill = keyof typeof FILLS;

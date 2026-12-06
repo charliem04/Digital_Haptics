@@ -87,7 +87,12 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               ))}
             </ul>
             <div className="mt-auto">
-              <MoreLink href="/pricing/">Where pricing starts</MoreLink>
+              {/* Local SEO has no price of its own: point to Care, which carries it. */}
+              {s.includedWith ? (
+                <MoreLink href="/services/care/">What Care covers</MoreLink>
+              ) : (
+                <MoreLink href="/pricing/">Where pricing starts</MoreLink>
+              )}
             </div>
           </PagePane>
         </div>
@@ -104,7 +109,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
               {s.addOns.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-4 rounded-field border border-dashed border-text/[0.2] p-4 text-body"
+                  className="flex items-start gap-4 rounded-field border border-dashed border-text/[0.2] bg-card p-4 text-body"
                 >
                   <span aria-hidden className="font-medium text-amber">
                     +

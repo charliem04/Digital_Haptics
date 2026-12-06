@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { RAMP, type LiquidRecolor } from "./params";
+import { RAMP, type LiquidRecolor, type LiquidVeil } from "./params";
 import { previewPalette } from "@/lib/palettePreview";
 import { IS_DEV } from "@/lib/dev";
 import { posterBackground } from "./poster";
@@ -83,7 +83,26 @@ function afterLoadAndIdle(run: () => void): () => void {
   };
 }
 
-export function LiquidBackdrop() {
+/** The page colour (`--room`, "242 236 226") at the backdrop, for the shader veil. */
+function roomRgb(el: Element): LiquidVeil["rgb"] {
+  const [r = 0, g = 0, b = 0] = getComputedStyle(el)
+    .getPropertyValue("--room")
+    .trim()
+    .split(/\s+/)
+    .map(Number);
+  return [r, g, b];
+}
+
+export function LiquidBackdrop({
+  veil,
+}: {
+  /**
+   * How much of the page colour lies over the liquid (PageLiquid). The
+   * shader mixes it in, and a veiled liquid draws far fewer pixels
+   * (params.ts, VEILED_*). The poster gets the same veil in CSS.
+   */
+  veil?: number;
+} = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
@@ -139,7 +158,8 @@ export function LiquidBackdrop() {
               if (useWorker) setMainThread(true);
             },
           },
-          recolor
+          recolor,
+          veil ? { rgb: roomRgb(root), amount: veil } : undefined
         );
         if (dead) dispose();
         else stop = dispose;
@@ -168,7 +188,7 @@ export function LiquidBackdrop() {
       cancel();
       stop?.();
     };
-  }, [mainThread, previewRead, recolor]);
+  }, [mainThread, previewRead, recolor, veil]);
 
   return (
     <div
@@ -182,7 +202,12 @@ export function LiquidBackdrop() {
       )}
       style={{
         backgroundColor: (recolor?.ramp ?? RAMP)[0].color,
-        backgroundImage: posterBackground(recolor?.ramp ?? RAMP),
+        backgroundImage: [
+          veil && `linear-gradient(rgb(var(--room) / ${veil}), rgb(var(--room) / ${veil}))`,
+          posterBackground(recolor?.ramp ?? RAMP),
+        ]
+          .filter(Boolean)
+          .join(", "),
       }}
     >
       <canvas

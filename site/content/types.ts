@@ -87,8 +87,16 @@ export type Service = {
   result: string;
   /** Not offered yet: shown only in preview builds. */
   draft?: boolean;
-  /** Care's inclusions, listed in its band on Home. */
+  /** Care's inclusions, listed in its row on Home. */
   careIncludes?: string[];
+  /** Which price group it sits in on Home and /pricing (spec 2026-12-04 body polish §3). */
+  billing?: "one-time" | "monthly";
+  /** Not sold on its own: shown instead of a price, e.g. "Included with every website and Care". */
+  includedWith?: string;
+  /** The price is the price, not a starting point (Care): no "From". */
+  fixedPrice?: boolean;
+  /** A note shown with the price, e.g. "Required with every website". */
+  requiredNote?: string;
 };
 
 /** One step of a process strip (PLAN §5). */

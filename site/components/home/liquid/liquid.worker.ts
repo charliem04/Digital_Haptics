@@ -1,6 +1,6 @@
 import { LiquidEngine } from "./engine";
 import { createLoop, type LiquidLoop } from "./liquidLoop";
-import { LOOK, pickSettings, type LiquidRecolor } from "./params";
+import { LOOK, pickSettings, type LiquidRecolor, type LiquidVeil } from "./params";
 import type { LiquidOverrides, LiquidStats } from "@/lib/perf";
 
 /**
@@ -21,6 +21,8 @@ export type LiquidCommand =
       overrides?: LiquidOverrides;
       /** DEV ONLY palette preview. */
       recolor?: LiquidRecolor;
+      /** The inner pages' veil (PageLiquid). */
+      veil?: LiquidVeil;
     } & LiquidSize)
   | ({ type: "resize" } & LiquidSize)
   | { type: "wanted"; wanted: boolean };
@@ -48,7 +50,7 @@ async function init(command: Extract<LiquidCommand, { type: "init" }>) {
   size = command;
   wanted = command.wanted;
   const overrides = command.overrides ?? {};
-  const settings = pickSettings(command.phone, overrides);
+  const settings = pickSettings(command.phone, overrides, command.veil ?? null);
   try {
     command.canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();

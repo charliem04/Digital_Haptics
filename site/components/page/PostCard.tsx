@@ -16,7 +16,7 @@ export function PostCard({
     <Panel
       as={Link}
       href={`/blog/${post.slug}/`}
-      fill="raised"
+      fill="card"
       widget
       hover
       className="block h-full no-underline text-text"
