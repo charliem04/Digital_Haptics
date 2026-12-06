@@ -13,6 +13,9 @@
  *                                blur    every backdrop-filter
  *                                reel    Home's drifting case reel
  *                                nav     the header's resize animation
+ *                                squircle  squircle corners (round instead)
+ *                                shadow  every box shadow
+ *                                trace   the proof guarantee's moving border
  *    ?perf&scrollpause           the liquid holds still while the page scrolls
  *    ?perf&scale=0.2&blobs=6&dpr=1&px=3000000&scene=200000&fps=60&gov=off&tier=phone
  *                                try liquid settings without rebuilding
@@ -21,7 +24,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 
-export const PERF_LAYERS = ["liquid", "motion", "trim", "glow", "blur", "reel", "nav"] as const;
+export const PERF_LAYERS = ["liquid", "motion", "trim", "glow", "blur", "reel", "nav", "squircle", "shadow", "trace"] as const;
 export type PerfLayer = (typeof PERF_LAYERS)[number];
 
 /** Per-visit overrides for the liquid renderer. Unset keeps the default. */

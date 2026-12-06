@@ -374,6 +374,18 @@ html[data-perf-off~="nav"] .site-header,
 html[data-perf-off~="nav"] .site-header * {
   transition: none !important;
 }
+/* Paint cost while scrolling by hand (perf Phase 3). */
+html[data-perf-off~="squircle"] * {
+  corner-shape: round !important;
+}
+html[data-perf-off~="shadow"] *,
+html[data-perf-off~="shadow"] *::before,
+html[data-perf-off~="shadow"] *::after {
+  box-shadow: none !important;
+}
+html[data-perf-off~="trace"] .trace-border {
+  animation: none !important;
+}
 html[data-perf-off~="blur"] *,
 html[data-perf-off~="blur"] *::backdrop {
   -webkit-backdrop-filter: none !important;
