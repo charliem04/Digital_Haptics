@@ -18,7 +18,7 @@ const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2,
 
 /**
  * The scripted half of the Home intro (components/home/Intro.tsx):
- * runs the counter, flies the wordmark onto the header logo, and skips
+ * runs the counter, flies the badge and wordmark onto the header logo, and skips
  * to that flight on any click, key, wheel or touch. If this never runs,
  * the CSS timing clears the overlay anyway.
  */
@@ -39,9 +39,11 @@ export function IntroHandoff() {
   useEffect(() => {
     const overlay = document.getElementById("intro");
     const mark = document.getElementById("intro-mark");
+    const badge = document.getElementById("intro-badge");
     const line = document.getElementById("intro-line");
     const count = document.getElementById("intro-count");
     const name = document.querySelector<HTMLElement>(".site-header .logo-name");
+    const logoBadge = document.querySelector<SVGElement>(".site-header .logo-badge");
     const root = document.documentElement;
     // Only on a load where the pre-paint script chose to play it.
     if (root.dataset.intro !== "on" || !overlay || !mark || !line || !count || !name) return;
@@ -78,6 +80,21 @@ export function IntroHandoff() {
       window.clearTimeout(timer);
       count.textContent = "100";
       root.dataset.intro = "flight";
+      // The badge lands on the header's badge, corner to corner.
+      if (badge && logoBadge) {
+        const b = badge.getBoundingClientRect();
+        const t = logoBadge.getBoundingClientRect();
+        badge.animate(
+          [
+            { transform: "none", color: getComputedStyle(badge).color },
+            {
+              transform: `translate(${t.left - b.left}px, ${t.top - b.top}px) scale(${t.width / b.width})`,
+              color: getComputedStyle(logoBadge).color,
+            },
+          ],
+          { duration, easing: expo, fill: "forwards" }
+        );
+      }
       const from = mark.getBoundingClientRect();
       const to = name.getBoundingClientRect();
       const scale =

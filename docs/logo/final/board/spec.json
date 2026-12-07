@@ -1,0 +1,42 @@
+{
+  "brand": "Digital Haptics",
+  "tagline": "Websites that book the job",
+  "brief": "A web design and local SEO studio in Acadiana for trades businesses: roofers, plumbers, HVAC, dirt work. Run by someone who worked construction. The mark has to read on a phone between jobs and on a truck door, and replace the round dot the site uses today.",
+  "adjectives": ["built true", "tactile", "warm", "plain-spoken"],
+  "criteria": "Recognisable at 16 px, works in one colour and reversed on the dark liquid, keeps the round-dot equity, avoids agency clichés (brackets, cursors, rockets) and trades clichés (hammers, houses).",
+  "industry": "services",
+  "mockups": ["signage", "business-card", "website", "favicon-tab", "app-icon", "social"],
+  "nav": ["Work", "Services", "Pricing", "About"],
+  "brand_color": "#6E1A20",
+  "tile_color": "#6E1A20",
+  "greyscale": false,
+  "final": true,
+  "designer": "Digital Haptics",
+  "concepts": [
+    {
+      "name": "Round badge",
+      "symbol": "../masters/dh-symbol.svg",
+      "lockup": "../masters/dh-horizontal.svg",
+      "stacked": "../masters/dh-stacked.svg",
+      "avatar": "../masters/dh-symbol.svg",
+      "symbol_on_tile": "dh-symbol-bone.svg",
+      "stacked_on_tile": "dh-stacked-bone.svg",
+      "symbol_on_dark": "../masters/dh-symbol-cream.svg",
+      "lockup_on_dark": "../masters/dh-horizontal-cream.svg",
+      "stacked_on_dark": "../masters/dh-stacked-cream.svg",
+      "idea": "A spirit level's vial cut through a round badge, the bubble dead centre: work that's built true.",
+      "rationale": [
+        "A level is a tool every client owns: it speaks to trades without drawing a hammer or a house",
+        "The round badge keeps the shape of the dot the site already uses, so the header still folds to a circle",
+        "One circle, one slot, one bubble: survives 16 px (with a dedicated small cut), one colour, embroidery and vinyl",
+        "The bubble is also a drop of the site's molten liquid"
+      ]
+    }
+  ],
+  "recommendation": "Ship the round badge with the horizontal lockup in the header and the stacked lockup on signage and vehicles.",
+  "next_steps": [
+    "Swap the header dot, favicon and web icons on digitalhaptics.dev",
+    "Order a vinyl proof for the truck door and check the oxblood under daylight",
+    "Run a trademark search before printing"
+  ]
+}

@@ -1218,7 +1218,7 @@ html[data-motion-page="ripple"] .motion-page[data-phase="reveal"] {
   }
 }
 
-/* ── Intro: wordmark and line, Home's first load (spec 2026-12-04 §5.2)
+/* ── Intro: badge, wordmark and line, Home's first load (spec 2026-12-04 §5.2)
    components/home/Intro.tsx. CSS owns the clock, so the overlay clears
    by 3s even if no app script runs; IntroHandoff adds the counter, the
    flight onto the header logo ([data-intro="flight"]) and skip. Hidden
@@ -1244,14 +1244,34 @@ html[data-intro="on"] .intro {
 .intro-box {
   position: relative;
 }
+/* Badge and name in the header's proportions (Logo.tsx: a 20px badge
+   and a 10px gap beside 18px type), so the flight lands both at once. */
 .intro-mask {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.556em;
   overflow: hidden;
   padding: 0.06em 0;
+  font-size: clamp(34px, 6.5vw, 104px);
+}
+.intro-badge {
+  width: 1.111em;
+  height: 1.111em;
+  color: rgb(var(--amber));
+  transform-origin: 0 0;
+  animation: intro-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+/* The badge blinks once, like an eye, once it has risen (owner's pick,
+   2026-12-06): the cream opening closes from top and bottom onto the
+   badge's centre and opens again (BrandMark.tsx, blinkClassName). */
+.intro-blink {
+  transform-box: view-box;
+  transform-origin: 128px 128px;
+  animation: intro-blink 480ms cubic-bezier(0.45, 0, 0.55, 1) 900ms both;
 }
 .intro-mark {
   display: block;
-  font-size: clamp(44px, 8vw, 104px);
+  font-size: 1em;
   line-height: 1;
   color: rgb(var(--text));
   white-space: nowrap;
@@ -1283,7 +1303,8 @@ html[data-intro="on"] .intro {
 /* The header's name waits under the overlay, then takes over from the
    wordmark. Held by the same clock, so it can never stay hidden. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-intro="on"] .site-header .logo-name {
+  html[data-intro="on"] .site-header .logo-name,
+  html[data-intro="on"] .site-header .logo-badge {
     animation: intro-hold 2900ms steps(1, end) both;
   }
 }
@@ -1291,8 +1312,12 @@ html[data-intro="on"] .intro {
 html[data-intro="flight"] .intro {
   animation: intro-paper 900ms cubic-bezier(0.16, 1, 0.3, 1) 350ms forwards;
 }
-html[data-intro="flight"] .site-header .logo-name {
+html[data-intro="flight"] .site-header .logo-name,
+html[data-intro="flight"] .site-header .logo-badge {
   opacity: 0;
+}
+html[data-intro="flight"] .intro-blink {
+  animation: none;
 }
 html[data-intro="flight"] .intro-mask {
   overflow: visible;
@@ -1305,6 +1330,16 @@ html[data-intro="flight"] .intro-mask {
 @keyframes intro-rise {
   from {
     transform: translateY(110%);
+  }
+}
+@keyframes intro-blink {
+  0%,
+  100% {
+    transform: none;
+  }
+  40%,
+  55% {
+    transform: scaleY(0);
   }
 }
 @keyframes intro-fill {
@@ -1334,5 +1369,33 @@ html[data-intro="flight"] .intro-mask {
   }
   to {
     opacity: 1;
+  }
+}
+
+/* ── The badge's level (BrandMark.tsx, bubbleClassName), 2026-12-06.
+   Rock: the bubble swings along the vial while the intake form sends.
+   Settle: it slides in and comes to rest dead centre, on the thanks page.
+   Travel is BUBBLE_TRAVEL in drawing units. Reduced motion (globals.css)
+   collapses both to the bubble at rest. */
+.level-rock {
+  animation: level-rock 900ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+.level-settle {
+  animation: level-settle 1400ms cubic-bezier(0.34, 1.4, 0.64, 1) 250ms both;
+}
+@keyframes level-rock {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(30px);
+  }
+}
+@keyframes level-settle {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(0);
   }
 }

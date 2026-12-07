@@ -10,6 +10,7 @@ import { FaqList } from "@/components/FaqList";
 import { Panel } from "@/components/ui/Panel";
 import { SmallLabel } from "@/components/ui/SmallLabel";
 import { IntakeForm } from "@/components/start/IntakeForm";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { BookingEmbed } from "@/components/BookingEmbed";
 
 /**
@@ -49,7 +50,10 @@ export default function StartPage() {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
           <Panel fill="surface" innerClassName="flex flex-col gap-8 p-5 sm:p-8 lg:p-12">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5 border-line">
-              <SmallLabel>Intake</SmallLabel>
+              <span className="inline-flex items-center gap-2.5">
+                <BrandMark className="size-4 text-amber" />
+                <SmallLabel>Intake</SmallLabel>
+              </span>
               <span className="text-muted font-body text-room-small">
                 All fields required unless marked
               </span>

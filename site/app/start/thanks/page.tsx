@@ -7,6 +7,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Panel } from "@/components/ui/Panel";
 import { SmallLabel } from "@/components/ui/SmallLabel";
 import { Button } from "@/components/ui/Button";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { LeadFlowPanel } from "@/components/LeadFlowPanel";
 import { StepsStrip } from "@/components/page/StepsStrip";
 
@@ -41,6 +42,8 @@ export default function ThanksPage() {
         </div>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex max-w-[640px] flex-col gap-5">
+            {/* The level comes to rest: it's in. */}
+            <BrandMark className="size-14 text-amber lg:size-16" bubbleClassName="level-settle" />
             <h1 className="max-w-[10.016em] font-body text-room-title font-medium">
               Thanks. It&rsquo;s in.
             </h1>
