@@ -1261,11 +1261,13 @@ html[data-intro="on"] .intro {
   transform-origin: 0 0;
   animation: intro-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
 }
-/* The level settles: the bubble slides to dead centre (BUBBLE_TRAVEL in
-   BrandMark.tsx) on the line's clock. */
-.intro-bubble {
-  transform: translateX(-36px);
-  animation: intro-level 1500ms cubic-bezier(0.65, 0, 0.35, 1) 550ms forwards;
+/* The badge blinks once, like an eye, once it has risen (owner's pick,
+   2026-12-06): the cream opening closes from top and bottom onto the
+   badge's centre and opens again (BrandMark.tsx, blinkClassName). */
+.intro-blink {
+  transform-box: view-box;
+  transform-origin: 128px 128px;
+  animation: intro-blink 480ms cubic-bezier(0.45, 0, 0.55, 1) 900ms both;
 }
 .intro-mark {
   display: block;
@@ -1314,9 +1316,8 @@ html[data-intro="flight"] .site-header .logo-name,
 html[data-intro="flight"] .site-header .logo-badge {
   opacity: 0;
 }
-html[data-intro="flight"] .intro-bubble {
+html[data-intro="flight"] .intro-blink {
   animation: none;
-  transform: none;
 }
 html[data-intro="flight"] .intro-mask {
   overflow: visible;
@@ -1331,9 +1332,14 @@ html[data-intro="flight"] .intro-mask {
     transform: translateY(110%);
   }
 }
-@keyframes intro-level {
-  to {
-    transform: translateX(0);
+@keyframes intro-blink {
+  0%,
+  100% {
+    transform: none;
+  }
+  40%,
+  55% {
+    transform: scaleY(0);
   }
 }
 @keyframes intro-fill {

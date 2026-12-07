@@ -14,8 +14,8 @@ const DECIDE = `(function(){try{if(matchMedia("(prefers-reduced-motion: reduce)"
  * Home's first-load intro: badge, wordmark and line (spec 2026-12-04 §5.2;
  * badge added 2026-12-06).
  *
- * The badge and wordmark rise into view, the badge's bubble slides to
- * dead centre as the line fills (the level settling), a thin line fills beneath it while a
+ * The badge and wordmark rise into view, the badge blinks once like an
+ * eye (owner's pick, 2026-12-06), a thin line fills beneath it while a
  * counter runs to 100, then both fly onto the header logo and
  * the overlay clears. The page is already rendered underneath; nothing
  * waits for this. Timing is CSS (app/motion.css, INTRO), so it clears by
@@ -32,7 +32,7 @@ export function Intro() {
       <div id="intro" className="intro" aria-hidden="true">
         <div className="intro-box">
           <span className="intro-mask">
-            <BrandMark id="intro-badge" className="intro-badge" bubbleClassName="intro-bubble" />
+            <BrandMark id="intro-badge" className="intro-badge" blinkClassName="intro-blink" />
             <span id="intro-mark" className="intro-mark font-logo">
               {site.name}
             </span>
