@@ -1,10 +1,31 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { motionConfig } from "@/motion.config";
 import { cn } from "@/lib/cn";
 import type { Photo } from "@/content/types";
 import { Arrow } from "./ui/Arrow";
+
+/** Width of the phone copy of each card screenshot (scripts/card-variants.mjs). */
+const CARD_SMALL_W = 560;
+
+/**
+ * A card screenshot (*-card.webp, 720px) also comes as a 560px copy, so a
+ * phone showing the card ~280px wide doesn't download the full one.
+ * Other images (a hero standing in for a missing card) get no srcset.
+ */
+function cardSrcSet(image: Photo): string | undefined {
+  if (!image.src.endsWith("-card.webp")) return undefined;
+  const small = image.src.replace(/-card\.webp$/, `-card-${CARD_SMALL_W}.webp`);
+  return `${small} ${CARD_SMALL_W}w, ${image.src} ${image.width}w`;
+}
+
+/** How wide the card shows, for the browser to pick a screenshot. */
+const SIZES = {
+  /** CaseGrid: one, two, then three columns. */
+  grid: "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw",
+  /** CaseReel: the widths in app/motion.css (.case-reel-list > li). */
+  reel: "(min-width: 1280px) 30vw, (min-width: 768px) 42vw, calc(100vw - 120px)",
+} as const;
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -34,6 +55,8 @@ export type CaseCardProps = {
   image?: Photo;
   /** Load the screenshot right away, for a card at the top of a page. */
   priority?: boolean;
+  /** Where the card sits, for the screenshot's `sizes`. */
+  layout?: keyof typeof SIZES;
   /** Fade in with the widget cascade. Off in the reel, where the pane fades instead. */
   widget?: boolean;
   className?: string;
@@ -49,6 +72,7 @@ export function CaseCard({
   status = "Live site",
   image,
   priority = false,
+  layout = "grid",
   widget = true,
   className,
 }: CaseCardProps) {
@@ -73,12 +97,19 @@ export function CaseCard({
 
       <div className="relative aspect-[16/10] overflow-hidden bg-room">
         {image ? (
-          <Image
+          // A plain img: with image optimisation off (static export),
+          // next/image drops srcset, and the phone copy needs it.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={image.src}
+            srcSet={cardSrcSet(image)}
+            sizes={SIZES[layout]}
             alt={image.alt}
             width={image.width}
             height={image.height}
-            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            decoding="async"
             className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 ease-brand group-hover/panel:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/panel:scale-100"
           />
         ) : (

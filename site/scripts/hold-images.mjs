@@ -22,10 +22,14 @@ if (isPreviewBuild()) {
     if (data.published === true && data.permission === true) continue;
     for (const image of [data.heroImage, data.cardImage, data.mobileImage]) {
       if (!image?.src) continue;
-      const built = join("out", image.src);
-      if (existsSync(built)) {
-        rmSync(built);
-        removed++;
+      // A card screenshot also has its phone copy (scripts/card-variants.mjs).
+      const files = [image.src, image.src.replace(/-card\.webp$/, "-card-560.webp")];
+      for (const src of new Set(files)) {
+        const built = join("out", src);
+        if (existsSync(built)) {
+          rmSync(built);
+          removed++;
+        }
       }
     }
   }
