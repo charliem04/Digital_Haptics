@@ -77,7 +77,14 @@ export function IntroHandoff() {
     const release = () => guards.forEach((e) => window.removeEventListener(e, block));
 
     const done = () => {
+      // The wordmark vanishes with the overlay, so the header's name must
+      // be there in the same frame. Its own opacity transition (the
+      // compact header's fold, globals.css) would fade it in from 0 and
+      // dip the name; skip it for this one switch, then hand it back.
+      name.style.transition = "none";
       root.dataset.intro = "out";
+      void name.offsetWidth;
+      name.style.transition = "";
       release();
     };
 
