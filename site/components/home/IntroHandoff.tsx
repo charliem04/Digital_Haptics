@@ -12,6 +12,7 @@ const FLIGHT_AT_MS = 2300;
 const FLIGHT_MS = 1050;
 /** A skip still lands the wordmark, just quickly. */
 const SKIP_FLIGHT_MS = 300;
+/** All of the above are as designed, at --intro-time: 1. */
 
 const expo = `cubic-bezier(${ease.expo.join(", ")})`;
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -47,6 +48,13 @@ export function IntroHandoff() {
     const root = document.documentElement;
     // Only on a load where the pre-paint script chose to play it.
     if (root.dataset.intro !== "on" || !overlay || !mark || !line || !count || !name) return;
+
+    // Every timing scales with --intro-time (app/motion.css, INTRO).
+    const k = parseFloat(getComputedStyle(root).getPropertyValue("--intro-time")) || 1;
+    const lineStart = LINE_START_MS * k;
+    const lineMs = LINE_MS * k;
+    const flightAt = FLIGHT_AT_MS * k;
+    const flightMs = FLIGHT_MS * k;
 
     // The CSS clock started when the overlay was parsed; join it there.
     const elapsed = Number(line.getAnimations()[0]?.currentTime ?? 0);
@@ -117,7 +125,7 @@ export function IntroHandoff() {
     };
 
     // Past the point of no return (a slow load): CSS is already clearing it.
-    if (elapsed >= FLIGHT_AT_MS) {
+    if (elapsed >= flightAt) {
       timer = window.setTimeout(done, 700);
       return () => {
         window.clearTimeout(timer);
@@ -126,12 +134,12 @@ export function IntroHandoff() {
     }
 
     const tick = (now: number) => {
-      const p = Math.min(1, Math.max(0, (now - t0 - LINE_START_MS) / LINE_MS));
+      const p = Math.min(1, Math.max(0, (now - t0 - lineStart) / lineMs));
       count.textContent = String(Math.round(inOut(p) * 100)).padStart(3, "0");
       if (p < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    timer = window.setTimeout(() => fly(FLIGHT_MS), FLIGHT_AT_MS - elapsed);
+    timer = window.setTimeout(() => fly(flightMs), flightAt - elapsed);
 
     const skip = () => fly(SKIP_FLIGHT_MS);
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;

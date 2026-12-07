@@ -21,7 +21,8 @@
     "check": "node scripts/check.mjs app components lib content site.config.ts",
     "routes": "node scripts/routes.mjs",
     "proof": "node scripts/proof.mjs",
-    "harden": "node scripts/harden.mjs"
+    "harden": "node scripts/harden.mjs",
+    "images:cards": "node scripts/card-variants.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.11.17",
