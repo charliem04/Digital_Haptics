@@ -4,37 +4,19 @@ import { monthYear } from "@/lib/proof";
 import { PagePane } from "@/components/page/PagePane";
 import { SectionHead } from "@/components/page/SectionHead";
 import { MoreLink } from "@/components/MoreLink";
+import { Stars } from "./Stars";
+import { GoogleRating } from "./GoogleRating";
 
 /**
  * ════════════════════════════════════════════════════════════════════
  *  Home's client reviews: the hand-picked quotes in data/reviews.ts,
- *  plus the way to Google (read them all, or leave one).
+ *  plus the way to Google (read them all, or leave one) and the saved
+ *  Google rating (GoogleRating, refreshed with `npm run rating`).
  *
  *  Renders nothing while data/reviews.ts is empty, so the home page
  *  never shows an empty section.
  * ════════════════════════════════════════════════════════════════════
  */
-function Stars({ rating }: { rating: number }) {
-  return (
-    <span
-      role="img"
-      aria-label={`${rating} out of 5 stars`}
-      className="inline-flex gap-0.5 text-amber"
-    >
-      {[1, 2, 3, 4, 5].map((n) => (
-        <svg key={n} viewBox="0 0 20 20" className="size-4" aria-hidden>
-          <path
-            d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9L10 1.5z"
-            fill={n <= rating ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.2"
-          />
-        </svg>
-      ))}
-    </span>
-  );
-}
-
 function Card({ review }: { review: ClientReview }) {
   return (
     <li>
@@ -65,6 +47,7 @@ export function Reviews() {
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <SectionHead id="reviews" label="Reviews" title="What clients say" />
         <div className="flex flex-col gap-2 lg:items-end">
+          <GoogleRating />
           {googleBusiness && <MoreLink href={googleBusiness}>All reviews on Google</MoreLink>}
           {writeUrl && <MoreLink href={writeUrl}>Worked with us? Leave a review</MoreLink>}
         </div>
