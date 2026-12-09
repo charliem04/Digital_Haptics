@@ -81,8 +81,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Google</strong> runs Google Analytics and receives the visit data above, under
-          Google&rsquo;s own privacy policy. You can opt out with Google&rsquo;s browser add-on or by
-          blocking cookies.
+          Google&rsquo;s own privacy policy. You can opt out with Google&rsquo;s browser add-on or
+          by blocking cookies.
         </li>
         <li>
           <strong>Resend</strong> delivers the email that notifies us of your inquiry.
