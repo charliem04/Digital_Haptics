@@ -7,6 +7,7 @@ import {
   getQuoteStatement,
   getService,
   getStartSteps,
+  postHref,
 } from "@/lib/content";
 import { PageHero } from "@/components/page/PageHero";
 import { SectionHead } from "@/components/page/SectionHead";
@@ -18,6 +19,7 @@ import { Arrow } from "@/components/ui/Arrow";
 import { cn, pad2 } from "@/lib/cn";
 import { PageLiquid } from "@/components/page/PageLiquid";
 import { PagePane, PaneStack } from "@/components/page/PagePane";
+import { MoreLink } from "@/components/MoreLink";
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -70,6 +72,7 @@ export default function PricingPage() {
   const local = getService("local-seo");
   const statement = getQuoteStatement();
   const cta = ctaLink();
+  const costGuide = postHref("what-a-trades-website-should-cost");
 
   return (
     <>
@@ -235,6 +238,11 @@ export default function PricingPage() {
               title="From a short form to a real number"
             />
             <StepsStrip steps={getStartSteps()} compact />
+            {costGuide && (
+              <MoreLink href={costGuide} ungated className="mt-6">
+                How much a trades website costs
+              </MoreLink>
+            )}
           </PagePane>
         </div>
 

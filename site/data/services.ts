@@ -15,6 +15,7 @@ import type { Service } from "@/content/types";
 export const services: (Service & { flag?: FlagName })[] = [
   {
     slug: "web-design",
+    guide: { slug: "what-a-trades-website-should-cost", label: "How much a trades website costs" },
     code: "ACT.01",
     name: "Web Design",
     short: "Sites that look like the work you do: solid, square, built right.",
@@ -54,6 +55,10 @@ export const services: (Service & { flag?: FlagName })[] = [
   },
   {
     slug: "local-seo",
+    guide: {
+      slug: "local-seo-checklist-for-contractors",
+      label: "Local SEO checklist for contractors",
+    },
     code: "ACT.02",
     name: "Local SEO",
     short: "Found first when someone nearby searches for your trade.",
@@ -93,6 +98,10 @@ export const services: (Service & { flag?: FlagName })[] = [
   },
   {
     slug: "google-business-profile",
+    guide: {
+      slug: "google-business-profile-for-trades",
+      label: "Google Business Profile for contractors",
+    },
     code: "ACT.03",
     name: "Google Business Profile",
     short: "Your listing on Google and Maps, set up right and kept current.",

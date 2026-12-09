@@ -97,6 +97,8 @@ export type Service = {
   fixedPrice?: boolean;
   /** A note shown with the price, e.g. "Required with every website". */
   requiredNote?: string;
+  /** A blog post that goes deeper, linked from the service page. */
+  guide?: { slug: string; label: string };
 };
 
 /** One step of a process strip (PLAN §5). */
