@@ -45,6 +45,7 @@ const GROUPS: { title: string; keys: [LookKey, string][] }[] = [
     title: "Look",
     keys: [
       ["rimWidth", "Rim width"],
+      ["edgeSoftness", "Edge softness"],
       ["depthOfField", "Depth of field"],
       ["fogAmount", "Fog"],
     ],

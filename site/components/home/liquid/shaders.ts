@@ -38,7 +38,7 @@ void main() {
 
 export const marchFrag = /* glsl */ `
 #define N ${MAX_BLOBS}
-#define STEPS 22
+#define STEPS 40
 
 uniform vec4 uBlob[N];   // centre, radius
 uniform vec4 uAxis[N];   // stretch axis, squash
@@ -57,6 +57,7 @@ uniform float uRim;
 uniform float uDof;
 uniform float uFog;
 uniform float uFocus;
+uniform float uEdge;      // 0: crisp, clean edges; 1: fully dithered, fuzzy edges
 uniform sampler2D uRamp;
 
 varying vec2 vUv;
@@ -144,9 +145,12 @@ void main() {
   if (total > 0.25 && tFar > tNear) {
     tNear = max(tNear, 0.05);
     float dt = (tFar - tNear) / float(STEPS);
-    // A fixed per-pixel offset hides the step pattern. It must not change
-    // from frame to frame, or silhouettes would boil.
-    float t = tNear + dt * hash(gl_FragCoord.xy);
+    // Where in its first step each pixel starts. A random per-pixel start
+    // dithers silhouettes and step bands into a soft, fuzzy edge, but at
+    // full strength neighbours disagree about whether they hit and the rim
+    // speckles as the masses move. uEdge sets how much of it to use. It
+    // is fixed per pixel: if it changed from frame to frame, edges would boil.
+    float t = tNear + dt * (0.5 + uEdge * (hash(gl_FragCoord.xy) - 0.5));
     float prev = 0.0;
     float before = 0.0;
     for (int s = 0; s < STEPS; s++) {
@@ -176,7 +180,16 @@ void main() {
       }
       // A rise then a fall below the surface: something passed close by
       // in front of whatever we go on to hit.
-      if (prev > before && prev > sum) peak = max(peak, prev);
+      if (prev > before && prev > sum) {
+        // The true top lies between steps: read it off a parabola through
+        // the three around it, so the halo is smooth rather than whatever
+        // a step happened to land on. The ramp is steepest here.
+        float curve = 2.0 * prev - before - sum;
+        float top = prev + (sum - before) * (sum - before) / max(8.0 * curve, 1e-4);
+        top = min(top, prev * 1.5);
+        peak = max(peak, top);
+        best = max(best, top);
+      }
       before = prev;
       prev = sum;
       t += dt;
