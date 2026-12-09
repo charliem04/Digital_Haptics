@@ -95,16 +95,26 @@ export const INTEGRATIONS = {
     // injects the script at the edge, invisible to the drift check)
     // isn't silently blocked.
     "https://cloudflareinsights.com",
+    // Google Analytics 4 (components/GoogleTag.tsx). GA4 reports to
+    // regional subdomains, hence the wildcards.
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://*.googletagmanager.com",
   ],
 
   /** Origins that serve <script>. Kept short on purpose. */
   script: [
     "https://static.cloudflareinsights.com", // Web Analytics beacon
     "https://challenges.cloudflare.com", // Turnstile, components/Turnstile.tsx
+    "https://www.googletagmanager.com", // Google tag, components/GoogleTag.tsx
   ],
 
   /** Origins that serve images. */
-  img: [],
+  img: [
+    // GA4 falls back to image pixels when a beacon can't be sent.
+    "https://*.google-analytics.com",
+    "https://*.googletagmanager.com",
+  ],
 
   /** Origins allowed in an <iframe>. */
   frame: [
