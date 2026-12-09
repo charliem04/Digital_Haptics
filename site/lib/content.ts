@@ -312,8 +312,12 @@ export type Post = {
   title: string;
   description: string;
   date: string;
+  /** Last substantial revision, when there has been one. */
+  updated?: string;
   author: string;
   tags: string[];
+  /** Optional questions shown after the post, with FAQPage data. */
+  faq: Faq[];
   published: boolean;
   /** Computed: shown in this build but not published. */
   draft: boolean;
@@ -330,8 +334,15 @@ function readPost(file: string): { meta: Post; body: string } {
       title: String(data.title ?? ""),
       description: String(data.description ?? ""),
       date: String(data.date ?? ""),
+      updated: data.updated ? String(data.updated) : undefined,
       author: String(data.author ?? site.name),
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+      faq: Array.isArray(data.faq)
+        ? data.faq.map((f: { q?: unknown; a?: unknown }) => ({
+            q: String(f.q ?? ""),
+            a: String(f.a ?? ""),
+          }))
+        : [],
       published: data.published === true,
       draft: data.published !== true,
       readingMinutes: Math.max(1, Math.round(words / 220)),
@@ -371,6 +382,17 @@ export function getRelatedPosts(slug: string): Post[] {
   const others = posts.filter((p) => p.slug !== slug);
   const shared = others.filter((p) => p.tags.some((t) => me.tags.includes(t)));
   return [...shared, ...others.filter((p) => !shared.includes(p))].slice(0, 3);
+}
+
+/** These posts, in this order, skipping any this build doesn't show. */
+export function getPostsBySlug(slugs: string[]): Post[] {
+  const posts = getPosts();
+  return slugs.flatMap((s) => posts.filter((p) => p.slug === s));
+}
+
+/** A post's URL when this build shows it, so a page never links to a missing post. */
+export function postHref(slug: string): string | undefined {
+  return getPost(slug) ? `/blog/${slug}/` : undefined;
 }
 
 /** Does this build have any post to show? Drives the Blog route. */

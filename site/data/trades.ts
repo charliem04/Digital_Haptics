@@ -24,6 +24,8 @@ export type Trade = {
   needs: { title: string; body: string }[];
   caseSlug: string;
   faq: Faq[];
+  /** Blog posts (file names in content/blog) most useful to this trade. */
+  guides?: string[];
 };
 
 export const trades: Trade[] = [
@@ -64,6 +66,23 @@ export const trades: Trade[] = [
         q: "Can I add new job photos myself?",
         a: "Yes. We can set up a gallery with a simple editor, so adding a finished roof takes a few minutes from your phone or computer.",
       },
+      {
+        q: "Can a roofing site stay useful during storm season?",
+        a: "Yes. The CTL Pro Construction demo includes a weather radar covering the local area, and on a phone its call, text and book buttons stay in reach, so a homeowner checking the weather is one tap from asking for an inspection.",
+      },
+      {
+        q: "Can the website help me hire crews?",
+        a: "Yes. A careers page or hiring portal gives roofers and laborers a way to apply when work picks up. The CTL demo has one built in.",
+      },
+      {
+        q: "Should a roofer set up a Google Business Profile too?",
+        a: "Yes. For many homeowners the map listing is the first thing they see, before your website. It should use the same name, phone number and service area as the site.",
+      },
+    ],
+    guides: [
+      "google-business-profile-for-trades",
+      "what-a-trades-website-should-cost",
+      "how-to-get-more-google-reviews",
     ],
   },
   {
@@ -94,6 +113,11 @@ export const trades: Trade[] = [
       },
     ],
     caseSlug: "da-plumbing",
+    guides: [
+      "facebook-page-or-website",
+      "why-you-are-not-on-google-maps",
+      "what-a-trades-website-needs",
+    ],
     faq: [
       {
         q: "Does a plumber need a big website?",
@@ -133,6 +157,11 @@ export const trades: Trade[] = [
       },
     ],
     caseSlug: "coastal-construction-services",
+    guides: [
+      "google-business-profile-for-trades",
+      "how-contractors-get-more-leads-online",
+      "local-seo-checklist-for-contractors",
+    ],
     faq: [
       {
         q: "My work comes from word of mouth. Why do I need a site?",

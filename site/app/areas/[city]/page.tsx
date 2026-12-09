@@ -3,7 +3,16 @@ import { notFound } from "next/navigation";
 import { site } from "@/site.config";
 import { pageMetadata } from "@/lib/meta";
 import Link from "next/link";
-import { getCases, getCities, getCity, getServices, getTradeByName } from "@/lib/content";
+import {
+  getCases,
+  getCities,
+  getCity,
+  getPostsBySlug,
+  getServices,
+  getTradeByName,
+} from "@/lib/content";
+import { FaqList } from "@/components/FaqList";
+import { PostCard } from "@/components/page/PostCard";
 import { CaseGrid } from "@/components/page/CaseGrid";
 import { MoreLink } from "@/components/MoreLink";
 import { PageHero } from "@/components/page/PageHero";
@@ -53,6 +62,7 @@ export default function CityPage({ params }: { params: { city: string } }) {
   if (!c) notFound();
   // getCases() applies the publish and permission rules for this build.
   const project = getCases().find((x) => x.slug === c.caseSlug);
+  const guides = getPostsBySlug(c.guides ?? []);
 
   return (
     <>
@@ -71,23 +81,26 @@ export default function CityPage({ params }: { params: { city: string } }) {
 
       <PageLiquid />
       <PaneStack>
+        {(project || c.work) && (
+          <PagePane labelledBy="city-work">
+            <SectionHead
+              id="city-work"
+              label="Local work"
+              title={project ? `Our work in ${c.name}` : "Work in the area"}
+              lede={c.work}
+            />
+            {project ? (
+              <CaseGrid cases={[project]} />
+            ) : (
+              c.workLink && <MoreLink href={c.workLink.href}>{c.workLink.label}</MoreLink>
+            )}
+          </PagePane>
+        )}
+
         <PagePane labelledBy="market">
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <SectionHead id="market" label={c.name} title="The local market" lede={c.market} />
             <div className="flex flex-col gap-6">
-              {c.work && (
-                <SectionHead
-                  id="work-nearby"
-                  label="Nearby"
-                  title="Work in the area"
-                  lede={c.work}
-                />
-              )}
-              {c.workLink && (
-                <div>
-                  <MoreLink href={c.workLink.href}>{c.workLink.label}</MoreLink>
-                </div>
-              )}
               <div className="flex flex-col gap-3">
                 <p className="font-body text-room-small text-muted">Trades we work with here</p>
                 <ul className="flex flex-wrap gap-2">
@@ -114,11 +127,55 @@ export default function CityPage({ params }: { params: { city: string } }) {
           </div>
         </PagePane>
 
-        {project && (
-          <PagePane labelledBy="city-work">
-            <SectionHead id="city-work" label="Local work" title={`Our work in ${c.name}`} />
-            <CaseGrid cases={[project]} />
+        {c.local && c.local.length > 0 && (
+          <PagePane labelledBy="city-local">
+            <SectionHead id="city-local" label={c.name} title={`Around ${c.name}`} />
+            <ul className="grid gap-4 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
+              {c.local.map((item) => (
+                <li key={item.title} className="flex">
+                  <div className="flex w-full flex-col gap-3 rounded-panel border border-text/[0.14] bg-card p-6 lg:p-8">
+                    <h3 className="font-body text-room-card font-medium">{item.title}</h3>
+                    <p className="text-room-body text-muted">{item.body}</p>
+                    {item.sources && (
+                      <p className="mt-auto pt-2 font-body text-room-small text-muted">
+                        Source:{" "}
+                        {item.sources.map((src, i) => (
+                          <span key={src.href}>
+                            {i > 0 && "; "}
+                            <a
+                              href={src.href}
+                              target="_blank"
+                              rel="noopener"
+                              className="underline decoration-1 underline-offset-4 text-text hover:decoration-amber"
+                            >
+                              {src.label}
+                            </a>
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </PagePane>
+        )}
+
+        {guides.length > 0 && (
+          <PagePane labelledBy="city-guides">
+            <SectionHead id="city-guides" label="Guides" title={`Guides for ${c.name} trades`} />
+            <ul className="grid gap-4 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <PostCard post={g} />
+                </li>
+              ))}
+            </ul>
+          </PagePane>
+        )}
+
+        {c.faq && c.faq.length > 0 && (
+          <FaqList glass faqs={c.faq} id="city-faq" heading={`${c.name} questions`} />
         )}
 
         <PagePane labelledBy="city-services">

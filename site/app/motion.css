@@ -1245,7 +1245,8 @@ html[data-intro="flight"] .intro {
   background: rgb(var(--room));
 }
 html[data-intro="on"] .intro {
-  animation: intro-out calc(600ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1) calc(2400ms * var(--intro-time)) forwards;
+  animation: intro-out calc(600ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1)
+    calc(2400ms * var(--intro-time)) forwards;
 }
 .intro-box {
   position: relative;
@@ -1265,7 +1266,8 @@ html[data-intro="on"] .intro {
   height: 1.111em;
   color: rgb(var(--amber));
   transform-origin: 0 0;
-  animation: intro-rise calc(1100ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1) calc(60ms * var(--intro-time)) both;
+  animation: intro-rise calc(1100ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1)
+    calc(60ms * var(--intro-time)) both;
 }
 /* The badge blinks once, like an eye, once it has risen (owner's pick,
    2026-12-06): the cream opening closes from top and bottom onto the
@@ -1273,7 +1275,8 @@ html[data-intro="on"] .intro {
 .intro-blink {
   transform-box: view-box;
   transform-origin: 128px 128px;
-  animation: intro-blink calc(480ms * var(--intro-time)) cubic-bezier(0.45, 0, 0.55, 1) calc(900ms * var(--intro-time)) both;
+  animation: intro-blink calc(480ms * var(--intro-time)) cubic-bezier(0.45, 0, 0.55, 1)
+    calc(900ms * var(--intro-time)) both;
 }
 .intro-mark {
   display: block;
@@ -1282,7 +1285,8 @@ html[data-intro="on"] .intro {
   color: rgb(var(--text));
   white-space: nowrap;
   transform-origin: 0 0;
-  animation: intro-rise calc(1100ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1) calc(150ms * var(--intro-time)) both;
+  animation: intro-rise calc(1100ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1)
+    calc(150ms * var(--intro-time)) both;
 }
 .intro-line {
   display: block;
@@ -1292,7 +1296,8 @@ html[data-intro="on"] .intro {
   transform: scaleX(0);
   transform-origin: left center;
   animation:
-    intro-fill calc(1500ms * var(--intro-time)) cubic-bezier(0.65, 0, 0.35, 1) calc(550ms * var(--intro-time)) forwards,
+    intro-fill calc(1500ms * var(--intro-time)) cubic-bezier(0.65, 0, 0.35, 1)
+      calc(550ms * var(--intro-time)) forwards,
     intro-fade calc(350ms * var(--intro-time)) ease-out calc(2150ms * var(--intro-time)) forwards;
 }
 .intro-count {
@@ -1304,7 +1309,8 @@ html[data-intro="on"] .intro {
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   color: rgb(var(--amber));
-  animation: intro-fade calc(350ms * var(--intro-time)) ease-out calc(2150ms * var(--intro-time)) forwards;
+  animation: intro-fade calc(350ms * var(--intro-time)) ease-out calc(2150ms * var(--intro-time))
+    forwards;
 }
 /* The header's name waits under the overlay, then takes over from the
    wordmark. Held by the same clock, so it can never stay hidden. */
@@ -1316,7 +1322,8 @@ html[data-intro="on"] .intro {
 }
 /* In flight the overlay's paper fades while the wordmark stays whole. */
 html[data-intro="flight"] .intro {
-  animation: intro-paper calc(900ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1) calc(350ms * var(--intro-time)) forwards;
+  animation: intro-paper calc(900ms * var(--intro-time)) cubic-bezier(0.16, 1, 0.3, 1)
+    calc(350ms * var(--intro-time)) forwards;
 }
 html[data-intro="flight"] .site-header .logo-name,
 html[data-intro="flight"] .site-header .logo-badge {

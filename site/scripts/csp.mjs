@@ -138,6 +138,15 @@ export const INTEGRATIONS = {
     "https://darrenaucoinsplumbing.com",
     "https://ctl-preview.pages.dev",
     "https://mattjyguidry.tv",
+    // Sources cited on the area pages (data/cities.ts `local`).
+    "https://www.lafayettela.gov",
+    "https://www.festivalinternational.org",
+    "https://en.wikipedia.org",
+    "https://www.southlouisiana.org",
+    "https://www.cityofscott.org",
+    "https://iberiaparishgovernment.com",
+    "https://ap27.coastal.la.gov",
+    "https://www.lafayettetravel.com",
     // Framework strings baked into React/Next dev warnings.
     "https://nextjs.org",
     "https://react.dev",

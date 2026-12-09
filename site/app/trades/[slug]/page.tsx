@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/meta";
-import { getCases, getServices, getTrade, getTrades } from "@/lib/content";
+import {
+  getCases,
+  getPostsBySlug,
+  getServices,
+  getTrade,
+  getTrades,
+  postHref,
+} from "@/lib/content";
+import { PostCard } from "@/components/page/PostCard";
 import { PageHero } from "@/components/page/PageHero";
 import { SectionHead } from "@/components/page/SectionHead";
 import { CaseGrid } from "@/components/page/CaseGrid";
@@ -10,6 +18,7 @@ import { CtaBand } from "@/components/page/CtaBand";
 import { FaqList } from "@/components/FaqList";
 import { PageLiquid } from "@/components/page/PageLiquid";
 import { PagePane, PaneStack } from "@/components/page/PagePane";
+import { MoreLink } from "@/components/MoreLink";
 
 /**
  * Trade landing page (data/trades.ts): what a site for this trade has
@@ -35,6 +44,8 @@ export default function TradePage({ params }: { params: { slug: string } }) {
   const t = getTrade(params.slug);
   if (!t) notFound();
   const project = getCases().find((c) => c.slug === t.caseSlug);
+  const costGuide = postHref("what-a-trades-website-should-cost");
+  const guides = getPostsBySlug(t.guides ?? []);
 
   return (
     <>
@@ -81,7 +92,25 @@ export default function TradePage({ params }: { params: { slug: string } }) {
               </li>
             ))}
           </ul>
+          {costGuide && (
+            <MoreLink href={costGuide} ungated className="mt-6">
+              How much a trades website costs
+            </MoreLink>
+          )}
         </PagePane>
+
+        {guides.length > 0 && (
+          <PagePane labelledBy="trade-guides">
+            <SectionHead id="trade-guides" label="Guides" title={`Guides for ${t.audience}`} />
+            <ul className="grid gap-4 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <PostCard post={g} />
+                </li>
+              ))}
+            </ul>
+          </PagePane>
+        )}
 
         <FaqList glass faqs={t.faq} heading={`${t.name} website questions`} />
 

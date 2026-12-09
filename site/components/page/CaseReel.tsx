@@ -39,7 +39,12 @@ export function CaseReel({ cases }: { cases: CaseStudy[] }) {
                 aria-hidden={real ? undefined : true}
                 {...(real ? {} : INERT)}
               >
-                <CaseCard {...caseCardProps(c, i)} layout="reel" widget={false} className="h-full" />
+                <CaseCard
+                  {...caseCardProps(c, i)}
+                  layout="reel"
+                  widget={false}
+                  className="h-full"
+                />
               </li>
             );
           })

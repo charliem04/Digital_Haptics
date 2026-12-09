@@ -25,5 +25,7 @@ for (const file of cards) {
     .resize({ width: WIDTH })
     .webp({ quality: 70 })
     .toFile(join(DIR, out));
-  console.log(`[card-variants] ${out} ${info.width}x${info.height} ${(info.size / 1024).toFixed(1)} KiB`);
+  console.log(
+    `[card-variants] ${out} ${info.width}x${info.height} ${(info.size / 1024).toFixed(1)} KiB`
+  );
 }

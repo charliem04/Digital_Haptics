@@ -32,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const posts: MetadataRoute.Sitemap = getPosts().map((p) => ({
     url: `${site.url}/blog/${p.slug}/`,
-    lastModified: p.date,
+    lastModified: p.updated ?? p.date,
     priority: 0.6,
     changeFrequency: "monthly",
   }));

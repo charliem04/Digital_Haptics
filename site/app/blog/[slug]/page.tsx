@@ -10,6 +10,7 @@ import { SectionHead } from "@/components/page/SectionHead";
 import { CtaBand } from "@/components/page/CtaBand";
 import { Mdx } from "@/components/page/Mdx";
 import { PostCard, formatDate } from "@/components/page/PostCard";
+import { FaqList } from "@/components/FaqList";
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -39,7 +40,12 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   );
   return {
     ...meta,
-    openGraph: { ...meta.openGraph, type: "article", publishedTime: p.meta.date },
+    openGraph: {
+      ...meta.openGraph,
+      type: "article",
+      publishedTime: p.meta.date,
+      ...(p.meta.updated && { modifiedTime: p.meta.updated }),
+    },
   };
 }
 
@@ -55,6 +61,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
     headline: meta.title,
     description: meta.description,
     datePublished: meta.date,
+    ...(meta.updated && { dateModified: meta.updated }),
     author: { "@type": "Person", name: meta.author },
     publisher: { "@type": "Organization", name: site.name, url: site.url },
     mainEntityOfPage: absoluteUrl(`/blog/${meta.slug}/`),
@@ -72,7 +79,13 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         <p className="flex flex-wrap gap-x-3 font-body text-room-small text-muted">
           <span className="text-text">{meta.author}</span>
           <span aria-hidden>·</span>
-          <time dateTime={meta.date}>{formatDate(meta.date)}</time>
+          {meta.updated ? (
+            <span>
+              Updated <time dateTime={meta.updated}>{formatDate(meta.updated)}</time>
+            </span>
+          ) : (
+            <time dateTime={meta.date}>{formatDate(meta.date)}</time>
+          )}
           <span aria-hidden>·</span>
           <span>{meta.readingMinutes} min read</span>
         </p>
@@ -88,6 +101,8 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           <Mdx source={body} />
         </article>
       </Section>
+
+      {meta.faq.length > 0 && <FaqList faqs={meta.faq} id="post-faq" />}
 
       {related.length > 0 && (
         <Section tone="frost" className="border-y border-line" aria-labelledby="related">

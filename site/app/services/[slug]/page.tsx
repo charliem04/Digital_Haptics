@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/meta";
 import { isIndexable } from "@/lib/routes";
-import { getCasesFor, getService, getServices, getTrades } from "@/lib/content";
+import { getCasesFor, getService, getServices, getTrades, postHref } from "@/lib/content";
 import { PageHero } from "@/components/page/PageHero";
 import { SectionHead } from "@/components/page/SectionHead";
 import { CaseGrid } from "@/components/page/CaseGrid";
@@ -43,6 +43,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function ServicePage({ params }: { params: { slug: string } }) {
   const s = getService(params.slug);
   if (!s) notFound();
+  const guideHref = s.guide && postHref(s.guide.slug);
   const cases = getCasesFor(s);
 
   return (
@@ -92,6 +93,11 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
                 <MoreLink href="/services/care/">What Care covers</MoreLink>
               ) : (
                 <MoreLink href="/pricing/">Where pricing starts</MoreLink>
+              )}
+              {s.guide && guideHref && (
+                <MoreLink href={guideHref} ungated className="mt-3">
+                  {s.guide.label}
+                </MoreLink>
               )}
             </div>
           </PagePane>
