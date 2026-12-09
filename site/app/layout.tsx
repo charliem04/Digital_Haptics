@@ -17,6 +17,7 @@ import { CTA_HREF } from "@/lib/routes";
 import { InteractionTracking } from "@/components/InteractionTracking";
 import { DevPalettePreview, DevTransitionPicker } from "@/lib/dev";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { GoogleTag } from "@/components/GoogleTag";
 
 /*
  * Fonts (docs/VISUAL_GUIDE.md §3), committed in app/fonts/ and loaded
@@ -105,6 +106,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-motion-widget={motionConfig.widget}
       data-motion-hover={motionConfig.hover}
     >
+      {/* Next merges metadata tags in after this; the Google tag stays first. */}
+      <head>
+        <GoogleTag />
+      </head>
       <body className="flex min-h-dvh flex-col">
         {/*
           Framer serialises each entrance's starting state into the HTML

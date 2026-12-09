@@ -26,6 +26,7 @@ export const metadata: Metadata = {
  *    · intake form → Worker → D1; lead email via Resend
  *    · Turnstile (Cloudflare) on forms
  *    · conversion counts into Workers Analytics Engine (no identifiers)
+ *    · Google Analytics 4 on production builds (components/GoogleTag.tsx)
  *    · Cal.com only once an event URL is set (loads on /start/)
  *    · 🚩 FEATURE_AUTOMATIONS only: SMS and the lead webhook
  *  If something is added or switched on, add it here.
@@ -40,7 +41,7 @@ const contactEmail: string = site.email;
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" path="/privacy/" updated="2026-11-17">
+    <LegalPage title="Privacy Policy" path="/privacy/" updated="2026-12-09">
       <p>
         This policy explains what information {site.name} ({site.legalName}) collects through{" "}
         {site.url.replace("https://", "")}, why, and what happens to it. The short version: we
@@ -57,7 +58,10 @@ export default function PrivacyPage() {
       <p>
         <strong>When you visit the site:</strong> anonymous counts of actions such as a button click
         or a form being started or sent, with the page they happened on. These carry no name, no IP
-        address and no identifier, and no cookies are used for them.
+        address and no identifier, and no cookies are used for them. We also use{" "}
+        <strong>Google Analytics</strong> to understand how people find and use the site: it records
+        the pages you view, roughly where you are, your device and browser, and how you arrived, and
+        it sets cookies to recognize a returning browser.
       </p>
 
       <h2>How we use it</h2>
@@ -74,6 +78,11 @@ export default function PrivacyPage() {
           <strong>Cloudflare</strong> hosts the site, stores form submissions in its database, runs
           the Turnstile spam check (which sees your IP address and browser signals to tell people
           from bots), and holds the anonymous action counts.
+        </li>
+        <li>
+          <strong>Google</strong> runs Google Analytics and receives the visit data above, under
+          Google&rsquo;s own privacy policy. You can opt out with Google&rsquo;s browser add-on or
+          by blocking cookies.
         </li>
         <li>
           <strong>Resend</strong> delivers the email that notifies us of your inquiry.
