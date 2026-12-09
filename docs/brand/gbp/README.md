@@ -29,4 +29,4 @@ python src/build.py cover-cream-liquid # one
 ```
 
 Needs Chrome (or Edge). Layouts, and the placement of the liquid's masses, are in `src/compose.html`.
-The liquid is drawn with WebGL in one pass and the logo is laid over it in a second, antialiased pass.
+The liquid is drawn with WebGL in one pass (at 2x, averaged down, with light grain: 0.12 against the hero's 0.35) and the logo is laid over it in a second, antialiased pass.

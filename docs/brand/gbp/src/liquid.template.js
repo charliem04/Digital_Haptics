@@ -20,6 +20,7 @@
   const RAMP = __RAMP__;
   const LOOK = __LOOK__;
   const CAMERA_DISTANCE = 3.4;
+  const STILL_GRAIN = 0.12;
 
   const VERT = `
 attribute vec2 position;
@@ -33,6 +34,7 @@ void main() {
   const PRESENT = `
 precision highp float;
 uniform sampler2D uScene;
+uniform vec2 uPx;      // one output pixel, in uv
 uniform float uGrain;
 uniform float uGrainSize;
 varying vec2 vUv;
@@ -47,7 +49,12 @@ float vnoise(vec2 p) {
              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 void main() {
-  vec3 color = texture2D(uScene, vUv).rgb;
+  // The scene is rendered at 2x: average the four texels under this pixel.
+  // That smooths the march's per-pixel sampling pattern, which on the site
+  // is hidden by the upscale and heavier grain.
+  vec2 q = uPx * 0.25;
+  vec3 color = 0.25 * (texture2D(uScene, vUv + vec2(-q.x, -q.y)).rgb + texture2D(uScene, vUv + vec2(q.x, -q.y)).rgb
+                     + texture2D(uScene, vUv + vec2(-q.x, q.y)).rgb + texture2D(uScene, vUv + vec2(q.x, q.y)).rgb);
   float luma = dot(color, vec3(0.299, 0.587, 0.114));
   vec2 g = gl_FragCoord.xy / max(uGrainSize, 0.5) + vec2(37.0, 17.0);
   float fine = hash(floor(g)) + hash(floor(g) + 71.7) - 1.0;
@@ -106,18 +113,29 @@ void main() {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const tex = (w, h, data) => {
+    // The scene is kept in float, not 8 bits: the dark ground is a long,
+    // shallow gradient, and quantizing it before the dither steps it into
+    // visible bands once there is little grain to hide them.
+    const float =
+      gl.getExtension("OES_texture_float") && gl.getExtension("WEBGL_color_buffer_float");
+    const tex = (w, h, data, hdr) => {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      const type = hdr && float ? gl.FLOAT : gl.UNSIGNED_BYTE;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, type, data);
+      // Float textures can't be filtered without another extension, and the
+      // scene is read back one texel per pixel anyway.
+      const filter = hdr ? gl.NEAREST : gl.LINEAR;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
     };
     const ramp = tex(256, 1, rampData());
-    const scene = tex(W, H, null);
+    const SS = 2;
+    const scene = tex(W * SS, H * SS, null, true);
+    if (!float) console.warn("no float render target: the ground may band");
     const fb = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, scene, 0);
@@ -138,7 +156,7 @@ void main() {
       axes.set([b[4] / len, b[5] / len, b[6] / len, b[7]], i * 4);
     });
 
-    gl.viewport(0, 0, W, H);
+    gl.viewport(0, 0, W * SS, H * SS);
     gl.useProgram(march);
     const u = (n) => gl.getUniformLocation(march, n);
     gl.uniform4fv(u("uBlob"), spheres);
@@ -164,11 +182,15 @@ void main() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
     gl.useProgram(present);
     const v = (n) => gl.getUniformLocation(present, n);
     gl.bindTexture(gl.TEXTURE_2D, scene);
     gl.uniform1i(v("uScene"), 0);
-    gl.uniform1f(v("uGrain"), cfg.grain ?? look.grainAmount);
+    gl.uniform2f(v("uPx"), 1 / W, 1 / H);
+    // Stills get much less grain than the moving hero (0.35): on a still
+    // frame it reads as texture rather than film.
+    gl.uniform1f(v("uGrain"), cfg.grain ?? STILL_GRAIN);
     gl.uniform1f(v("uGrainSize"), cfg.grainSize ?? Math.max(1, W / 1400));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
