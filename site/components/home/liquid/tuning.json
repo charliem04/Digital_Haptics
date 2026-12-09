@@ -14,13 +14,13 @@
     "depthOfField": 0.7,
     "fogAmount": 0.6,
     "cameraDrift": 1,
-    "grainAmount": 0.2,
+    "grainAmount": 0,
     "grainSize": 0.5,
     "grainFps": 15
   },
   "desktop": {
     "blobCount": 12,
-    "renderScale": 0.9
+    "renderScale": 0.8
   },
   "phone": {
     "blobCount": 6,
