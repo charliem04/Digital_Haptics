@@ -109,6 +109,13 @@ export const site = {
     instagram: "",
     linkedin: "",
   },
+
+  // ── Reviews (data/reviews.ts holds the hand-picked quotes) ────────
+  // Kept out of `socials`: every socials value becomes a JSON-LD sameAs.
+  reviews: {
+    /** Opens the "write a review" box on the Business Profile. */
+    writeUrl: "https://g.page/r/CQvsthkn-FgeEBM/review",
+  },
 } as const;
 
 export type SiteConfig = typeof site;
