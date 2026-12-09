@@ -17,6 +17,7 @@ export const LOOK_RANGES = {
   buoyancy: { min: 0, max: 3, step: 0.01 },
   stretch: { min: 0, max: 2.5, step: 0.01 },
   rimWidth: { min: 0, max: 1, step: 0.01 },
+  edgeSoftness: { min: 0, max: 1, step: 0.01 },
   depthOfField: { min: 0, max: 1.5, step: 0.01 },
   fogAmount: { min: 0, max: 1, step: 0.01 },
   cameraDrift: { min: 0, max: 3, step: 0.01 },

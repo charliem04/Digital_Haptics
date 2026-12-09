@@ -10,20 +10,21 @@
     "buoyancy": 1,
     "stretch": 1,
     "rimWidth": 0.5,
+    "edgeSoftness": 0.5,
     "depthOfField": 0.7,
     "fogAmount": 0.6,
     "cameraDrift": 1,
-    "grainAmount": 0.35,
+    "grainAmount": 0,
     "grainSize": 0.5,
     "grainFps": 15
   },
   "desktop": {
     "blobCount": 12,
-    "renderScale": 0.9
+    "renderScale": 0.8
   },
   "phone": {
     "blobCount": 6,
-    "renderScale": 0.5
+    "renderScale": 0.6
   },
   "ramp": [
     {

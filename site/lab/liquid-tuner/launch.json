@@ -10,6 +10,7 @@
     "buoyancy": 1,
     "stretch": 1,
     "rimWidth": 0.5,
+    "edgeSoftness": 0.5,
     "depthOfField": 0.7,
     "fogAmount": 0.6,
     "cameraDrift": 1,

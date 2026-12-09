@@ -405,6 +405,7 @@ export class LiquidEngine {
     gl.uniform1f(m("uWarpScale"), this.look.warpScale);
     gl.uniform1f(m("uTime"), this.clock);
     gl.uniform1f(m("uRim"), this.look.rimWidth);
+    gl.uniform1f(m("uEdge"), this.look.edgeSoftness);
     gl.uniform1f(m("uDof"), this.look.depthOfField);
     gl.uniform1f(m("uFog"), this.look.fogAmount);
     gl.uniform1f(m("uFocus"), CAMERA_DISTANCE);
