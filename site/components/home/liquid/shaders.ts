@@ -71,9 +71,12 @@ float hash(vec2 p) {
   return fract(p.x * p.y);
 }
 
-void main() {
-  vec2 q = (vUv * 2.0 - 1.0) * vec2(uAspect, 1.0);
-
+/**
+ * One ray through view position q. Returns its colour, and in .a a key
+ * for edge finding: the hit depth, or -1 for a miss. \`edge\` is set when
+ * the ray only just hits or only just misses a surface.
+ */
+vec4 shade(vec2 q, vec2 seed, out float edge) {
   // A slow lens over the whole view. It bends every ray a little, so
   // masses shear and fold as they drift through it.
   float ws = uWarpScale;
@@ -131,16 +134,22 @@ void main() {
     float near = min(amp, 1.0);
     tSum += near * t0;
     tWeight += near;
-    if (amp > 0.03) {
+    // The stretch of ray worth marching. A mass joins it gradually as it
+    // comes near: its span starts far off and slides in, so the range,
+    // and with it where every step lands, never jumps between neighbouring
+    // pixels. A hard cut-off here drew lines across the liquid where a
+    // thin edge was caught on one side and stepped over on the other.
+    if (t0 > 0.0) {
+      float joins = smoothstep(0.02, 0.08, amp);
       float reach = 2.7 / sqrt(W[i]);
-      tNear = min(tNear, t0 - reach);
-      tFar = max(tFar, t0 + reach);
+      tNear = min(tNear, mix(1e4, t0 - reach, joins));
+      tFar = max(tFar, mix(-1e4, t0 + reach, joins));
     }
   }
 
   // ── march for the first place the sum reaches 1 ──────────────────
   float hitT = -1.0;
-  float peak = 0.0;      // strongest near-miss before the hit
+  float peak = 0.0;      // strongest mass the ray grazes in front of the hit
   float best = 0.0;      // strongest density anywhere on the ray
   if (total > 0.25 && tFar > tNear) {
     tNear = max(tNear, 0.05);
@@ -150,7 +159,7 @@ void main() {
     // full strength neighbours disagree about whether they hit and the rim
     // speckles as the masses move. uEdge sets how much of it to use. It
     // is fixed per pixel: if it changed from frame to frame, edges would boil.
-    float t = tNear + dt * (0.5 + uEdge * (hash(gl_FragCoord.xy) - 0.5));
+    float t = tNear + dt * (0.5 + uEdge * (hash(seed) - 0.5));
     float prev = 0.0;
     float before = 0.0;
     for (int s = 0; s < STEPS; s++) {
@@ -178,21 +187,44 @@ void main() {
         hitT = hi;
         break;
       }
-      // A rise then a fall below the surface: something passed close by
-      // in front of whatever we go on to hit.
+      // A rise then a fall below the surface. The true top lies between
+      // steps: read it off a parabola through the three around it, so the
+      // halo is smooth rather than whatever a step happened to land on.
+      // The ramp is steepest here.
       if (prev > before && prev > sum) {
-        // The true top lies between steps: read it off a parabola through
-        // the three around it, so the halo is smooth rather than whatever
-        // a step happened to land on. The ramp is steepest here.
         float curve = 2.0 * prev - before - sum;
         float top = prev + (sum - before) * (sum - before) / max(8.0 * curve, 1e-4);
-        top = min(top, prev * 1.5);
-        peak = max(peak, top);
-        best = max(best, top);
+        best = max(best, min(top, prev * 1.5));
       }
       before = prev;
       prev = sum;
       t += dt;
+    }
+  }
+
+  // Masses the ray passes close by in front of what it hits. Each one's
+  // nearest approach is A[i], exactly; it counts in full once its centre
+  // is clear of the hit point, and fades out as it becomes part of the
+  // surface hit. Finding them as a dip between steps instead switched
+  // the glow fully on or off from one pixel to the next wherever a front
+  // mass ran into the one behind without a dip: hard breaks.
+  //
+  // \`body\` is the full strength of the mass that makes most of the hit.
+  // Only just over 1, the ray has barely entered it: it is near that
+  // mass's outline, even where the outline lies across another mass
+  // rather than open space.
+  float body = 0.0;
+  float most = 0.0;
+  if (hitT > 0.0) {
+    for (int i = 0; i < N; i++) {
+      if (i >= uCount) break;
+      float clear = (hitT - T[i]) * sqrt(W[i]);
+      peak = max(peak, min(A[i], 1.0) * smoothstep(0.8, 2.0, clear));
+      float here = A[i] * exp(-clear * clear);
+      if (here > most) {
+        most = here;
+        body = A[i];
+      }
     }
   }
 
@@ -239,12 +271,14 @@ void main() {
     vec3 glow = texture2D(uRamp, vec2(RIM * pow(peak, 0.45), 0.5)).rgb;
     color = mix(color, glow, graze * 0.9);
     depth = hitT;
+    edge = facing < 0.3 || peak > 0.85 || body < 1.4 ? 1.0 : 0.0;
   } else {
     // ── a miss: the glow around the liquid ─────────────────────────
     float h = mix(total, best, smoothstep(0.25, 0.5, total));
     h = clamp(max(h, min(soft, 1.0) * 0.92), 0.0, 1.0);
     color = texture2D(uRamp, vec2(RIM * pow(h, 0.45), 0.5)).rgb;
     depth = tSum / tWeight;
+    edge = best > 0.85 ? 1.0 : 0.0;
   }
 
   // Distance swallows colour into the teal haze.
@@ -254,7 +288,36 @@ void main() {
   float lit = hitT > 0.0 ? 1.0 : 0.0;
   color = mix(color, mix(space, far, 0.6 * lit + 0.25), haze * 0.8);
 
-  gl_FragColor = vec4(color, 1.0);
+  return vec4(color, hitT > 0.0 ? hitT : -1.0);
+}
+
+void main() {
+  vec2 q = (vUv * 2.0 - 1.0) * vec2(uAspect, 1.0);
+  // One pixel, in view units.
+  vec2 px = fwidth(vUv) * 2.0 * vec2(uAspect, 1.0);
+
+  float edge;
+  vec4 c = shade(q, gl_FragCoord.xy, edge);
+
+  // A silhouette is a hard switch from one surface to another (or to
+  // none), and the scene is drawn small then enlarged, so a single ray
+  // per pixel leaves stair-steps along every edge: worst where a mass
+  // in front crosses one behind. Pixels on an edge take four more rays
+  // in a rotated grid, reaching a little past the pixel so the edge
+  // stays soft, and average them. The rest of the frame, smooth
+  // gradients, keeps its one ray.
+  float jump = fwidth(c.a);
+  if (edge > 0.5 || jump > 0.08) {
+    vec3 sum = c.rgb;
+    float ignored;
+    sum += shade(q + px * vec2( 0.19,  0.56), gl_FragCoord.xy + vec2(0.31, 0.77), ignored).rgb;
+    sum += shade(q + px * vec2(-0.56,  0.19), gl_FragCoord.xy + vec2(0.53, 0.19), ignored).rgb;
+    sum += shade(q + px * vec2(-0.19, -0.56), gl_FragCoord.xy + vec2(0.87, 0.41), ignored).rgb;
+    sum += shade(q + px * vec2( 0.56, -0.19), gl_FragCoord.xy + vec2(0.11, 0.63), ignored).rgb;
+    c.rgb = sum / 5.0;
+  }
+
+  gl_FragColor = vec4(c.rgb, 1.0);
 }
 `;
 
