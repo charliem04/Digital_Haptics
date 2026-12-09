@@ -9,6 +9,7 @@ import { getCases, getPricedServices, getProofCards, getService } from "@/lib/co
 import { ProofSection } from "@/components/home/ProofSection";
 import { ValueServices } from "@/components/home/ValueServices";
 import { BuiltSection } from "@/components/home/BuiltSection";
+import { Reviews } from "@/components/home/Reviews";
 import { Hero } from "@/components/home/Hero";
 import { Intro } from "@/components/home/Intro";
 import { GlassPane } from "@/components/ui/GlassPane";
@@ -20,7 +21,7 @@ import { CaseReel } from "@/components/page/CaseReel";
 /**
  * ════════════════════════════════════════════════════════════════════
  *  HOME (PLAN §5 Home): hero · recent work · live client numbers ·
- *  what you pay for (+ Care) · live systems teaser 🚩 · how it's built
+ *  client reviews (once there are any) · what you pay for (+ Care) · live systems teaser 🚩 · how it's built
  *  · final CTA. Guides and service area live at /blog/ and /areas/.
  *
  *  Below the hero, every block is a frosted glass pane (GlassPane) over
@@ -87,6 +88,9 @@ export default function Home() {
         )}
 
         {proof.length > 0 && <ProofSection cards={proof} />}
+
+        {/* Hand-picked reviews (data/reviews.ts); renders nothing while empty. */}
+        <Reviews />
 
         <ValueServices oneTime={oneTime} monthly={monthly} included={getService("local-seo")} />
 

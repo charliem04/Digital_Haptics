@@ -22,6 +22,7 @@
     "routes": "node scripts/routes.mjs",
     "lastmod": "node scripts/lastmod.mjs",
     "proof": "node scripts/proof.mjs",
+    "rating": "node scripts/rating.mjs",
     "harden": "node scripts/harden.mjs",
     "images:cards": "node scripts/card-variants.mjs"
   },

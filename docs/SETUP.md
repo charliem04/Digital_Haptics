@@ -168,3 +168,8 @@ The numbers on Home come from `site/data/proof.json` (docs/superpowers/specs/202
 2. **By hand, per client slug:** `launched` ("2026-03"), `leads` (`count`, `since`, `asOf`) from the form-to-email count, and `search` (`clicks`, optional `impressions`, `from`, `to`) from Search Console.
 3. **Consent.** Leads and search show only once you set `"shareNumbers": true` for that client, after they agree. Demo builds never show them.
 4. Commit `site/data/proof.json`. A client with no `pagespeed` block gets no card; with none at all, the section is hidden.
+
+### Reviews and the Google rating (Home's "What clients say")
+
+- **Quotes** are hand-picked in `site/data/reviews.ts`; its header has the rules (word for word, the name as Google shows it, the real stars). The section is hidden while that list is empty.
+- **The star rating and review count** come from `site/data/google-rating.json`. To refresh it, run `npm run rating` in `site/`, then commit the file. It asks Places API (New) for the agency's own Business Profile and needs `GOOGLE_PLACES_API_KEY` in `site/.env.local` (Google Cloud project `digital-haptics`, key "Reviews", restricted to Places API (New)). On a failure it changes nothing. Run it when new reviews come in, or alongside `npm run proof` each month.
