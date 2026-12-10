@@ -291,33 +291,46 @@ vec4 shade(vec2 q, vec2 seed, out float edge) {
   return vec4(color, hitT > 0.0 ? hitT : -1.0);
 }
 
+// The pixel's own ray, then four more in a rotated grid, reaching a
+// little past the pixel so an edge stays soft. Each has its own fixed
+// start offset (see uEdge).
+const vec2 RAY_AT[5] = vec2[5](
+  vec2(0.0), vec2(0.19, 0.56), vec2(-0.56, 0.19), vec2(-0.19, -0.56), vec2(0.56, -0.19)
+);
+const vec2 RAY_SEED[5] = vec2[5](
+  vec2(0.0), vec2(0.31, 0.77), vec2(0.53, 0.19), vec2(0.87, 0.41), vec2(0.11, 0.63)
+);
+
 void main() {
   vec2 q = (vUv * 2.0 - 1.0) * vec2(uAspect, 1.0);
   // One pixel, in view units.
   vec2 px = fwidth(vUv) * 2.0 * vec2(uAspect, 1.0);
 
-  float edge;
-  vec4 c = shade(q, gl_FragCoord.xy, edge);
-
   // A silhouette is a hard switch from one surface to another (or to
   // none), and the scene is drawn small then enlarged, so a single ray
   // per pixel leaves stair-steps along every edge: worst where a mass
-  // in front crosses one behind. Pixels on an edge take four more rays
-  // in a rotated grid, reaching a little past the pixel so the edge
-  // stays soft, and average them. The rest of the frame, smooth
-  // gradients, keeps its one ray.
-  float jump = fwidth(c.a);
-  if (edge > 0.5 || jump > 0.08) {
-    vec3 sum = c.rgb;
-    float ignored;
-    sum += shade(q + px * vec2( 0.19,  0.56), gl_FragCoord.xy + vec2(0.31, 0.77), ignored).rgb;
-    sum += shade(q + px * vec2(-0.56,  0.19), gl_FragCoord.xy + vec2(0.53, 0.19), ignored).rgb;
-    sum += shade(q + px * vec2(-0.19, -0.56), gl_FragCoord.xy + vec2(0.87, 0.41), ignored).rgb;
-    sum += shade(q + px * vec2( 0.56, -0.19), gl_FragCoord.xy + vec2(0.11, 0.63), ignored).rgb;
-    c.rgb = sum / 5.0;
+  // in front crosses one behind. Pixels on an edge take the four extra
+  // rays and average all five. The rest of the frame, smooth gradients,
+  // keeps its one ray.
+  //
+  // One call to shade(), in a loop. Written out five times, Windows
+  // (ANGLE on Direct3D) inlines and unrolls every copy, and linking took
+  // 10-15 s on an Iris Xe before the first frame; as a loop it is under
+  // a second. The first pass runs for every pixel, so fwidth() there is
+  // still in uniform control flow.
+  vec3 sum = vec3(0.0);
+  float rays = 0.0;
+  bool onEdge = false;
+  for (int j = 0; j < 5; j++) {
+    float edge;
+    vec4 c = shade(q + px * RAY_AT[j], gl_FragCoord.xy + RAY_SEED[j], edge);
+    if (j == 0) onEdge = edge > 0.5 || fwidth(c.a) > 0.08;
+    sum += c.rgb;
+    rays += 1.0;
+    if (!onEdge) break;
   }
 
-  gl_FragColor = vec4(c.rgb, 1.0);
+  gl_FragColor = vec4(sum / rays, 1.0);
 }
 `;
 
