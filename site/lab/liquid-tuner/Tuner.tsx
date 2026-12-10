@@ -339,7 +339,12 @@ export function Tuner({ saved }: { saved: Tuning }) {
         <div ref={panelRef} className={css.panel} />
 
         <div className={css.actions}>
-          <button type="button" className={css.primary} disabled={!dirty || saving} onClick={save}>
+          <button
+            type="button"
+            className={css.primary}
+            disabled={!dirty || saving || baking}
+            onClick={save}
+          >
             {saving ? "Saving" : dirty ? "Save changes" : "Saved"}
           </button>
           <div className={css.row}>

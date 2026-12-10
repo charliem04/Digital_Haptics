@@ -13,12 +13,18 @@ const isWebp = (bytes) =>
 const isSide = (value) => Number.isInteger(value) && value > 0 && value <= 4096;
 
 /**
- * @param {unknown} body `{ buckets: { [bucket]: { width, height, webp: base64 } } }`
+ * @param {unknown} body `{ hash, buckets: { [bucket]: { width, height, webp: base64 } } }`
+ * @param {string} [currentHash] the sources' hash now; when given, the
+ *   bake must have started from the same sources, or the manifest would
+ *   vouch for pictures of an older liquid.
  * @returns {Map<string, { width: number, height: number, bytes: Buffer }>}
  */
-export function validatePosterUpload(body) {
+export function validatePosterUpload(body, currentHash) {
   const buckets = body && typeof body === "object" ? body.buckets : undefined;
   if (!buckets || typeof buckets !== "object") throw new Error("Expected { buckets }");
+  if (currentHash !== undefined && body.hash !== currentHash) {
+    throw new Error("The liquid changed while baking; bake again");
+  }
   for (const name of Object.keys(buckets)) {
     if (!POSTER_NAMES.includes(name)) throw new Error(`Unknown bucket: ${name}`);
   }

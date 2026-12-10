@@ -17,6 +17,11 @@ export const POSTER_SOURCES = [
   "components/home/liquid/shaders.ts",
   "components/home/liquid/blobs.ts",
   "components/home/liquid/rng.ts",
+  "components/home/liquid/engine.ts",
+  "components/home/liquid/params.ts",
+  // How each picture is cut and drawn.
+  "scripts/liquid-poster-buckets.mjs",
+  "lab/liquid-poster/Baker.tsx",
 ];
 
 export { POSTER_NAMES, POSTER_MAX_BYTES } from "./liquid-poster-buckets.mjs";

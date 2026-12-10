@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PosterBaker } from "@/lab/liquid-poster/Baker";
+import { posterHash } from "@/scripts/liquid-poster-hash.mjs";
 
 /**
  * /lab/liquid/poster: bakes the liquid's first frame into the poster
@@ -14,5 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function LiquidPosterPage() {
-  return <PosterBaker />;
+  // The sources this bake starts from; the save route refuses it if they
+  // change before it finishes.
+  return <PosterBaker hash={posterHash(process.cwd())} />;
 }

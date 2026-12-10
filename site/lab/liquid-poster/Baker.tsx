@@ -146,7 +146,7 @@ const report = (ok: boolean, error?: string) => {
   }
 };
 
-export function PosterBaker() {
+export function PosterBaker({ hash }: { hash: string }) {
   const [baked, setBaked] = useState<Record<string, Baked>>({});
   const [status, setStatus] = useState("Not baked yet.");
   const busy = useRef(false);
@@ -171,7 +171,7 @@ export function PosterBaker() {
       const response = await fetch("/lab/liquid/poster/save/", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ buckets }),
+        body: JSON.stringify({ hash, buckets }),
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`);
@@ -184,7 +184,7 @@ export function PosterBaker() {
     } finally {
       busy.current = false;
     }
-  }, []);
+  }, [hash]);
 
   useEffect(() => {
     window.__comparePoster = compareAt;

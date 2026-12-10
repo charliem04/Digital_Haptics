@@ -47,3 +47,9 @@ test("poster upload: a body without buckets is refused", () => {
   assert.throws(() => validatePosterUpload(null));
   assert.throws(() => validatePosterUpload({ buckets: "x" }));
 });
+
+test("poster upload: a bake of sources that changed since is refused", () => {
+  const body = { ...upload(), hash: "old" };
+  assert.throws(() => validatePosterUpload(body, "new"), /changed while baking/);
+  assert.doesNotThrow(() => validatePosterUpload({ ...upload(), hash: "new" }, "new"));
+});

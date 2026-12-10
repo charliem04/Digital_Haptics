@@ -36,3 +36,15 @@ test("poster: every bucket is a small WebP", { skip: noManifest }, () => {
     assert.equal(bytes.subarray(8, 12).toString("latin1"), "WEBP");
   }
 });
+
+test("poster hash: covers every source the first frame depends on", async () => {
+  const { POSTER_SOURCES } = await import("../liquid-poster-hash.mjs");
+  for (const file of [
+    "components/home/liquid/engine.ts",
+    "components/home/liquid/params.ts",
+    "scripts/liquid-poster-buckets.mjs",
+    "lab/liquid-poster/Baker.tsx",
+  ]) {
+    assert.ok(POSTER_SOURCES.includes(file), `${file} is not hashed`);
+  }
+});

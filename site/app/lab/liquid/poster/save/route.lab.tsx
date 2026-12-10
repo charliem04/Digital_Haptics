@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
   let posters;
   try {
-    posters = validatePosterUpload(await request.json());
+    posters = validatePosterUpload(await request.json(), posterHash(ROOT));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid posters";
     return Response.json({ error: message }, { status: 400 });
