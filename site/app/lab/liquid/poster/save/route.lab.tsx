@@ -13,12 +13,20 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public", "liquid");
 const MANIFEST = path.join(ROOT, "components", "home", "liquid", "poster.json");
 
+/**
+ * A loopback address only. With DNS rebinding, a page on another site can
+ * reach this server under its own name, and then its Origin and Host
+ * agree; the name itself still isn't a loopback one.
+ */
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
   if (!origin || !host) return false;
   try {
-    return new URL(origin).host === host;
+    const from = new URL(origin);
+    return from.host === host && LOOPBACK.has(from.hostname);
   } catch {
     return false;
   }
