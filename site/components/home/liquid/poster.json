@@ -1,0 +1,20 @@
+{
+  "hash": "44492d9279aba8098d58a72cd9f9d2a22729479162eb4ba551066e7aee5e5f43",
+  "buckets": {
+    "portrait": {
+      "width": 222,
+      "height": 480,
+      "bytes": 2232
+    },
+    "square": {
+      "width": 480,
+      "height": 422,
+      "bytes": 4194
+    },
+    "wide": {
+      "width": 480,
+      "height": 270,
+      "bytes": 3542
+    }
+  }
+}
