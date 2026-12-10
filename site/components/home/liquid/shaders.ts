@@ -2,7 +2,7 @@
  * Liquid hero shaders.
  *
  *   liquidVert      a fullscreen quad
- *   marchFrag       the liquid itself, at low resolution
+ *   marchFrag(n)    the liquid itself, at low resolution, for n masses
  *   presentFrag     smooth upscale to the screen, then film grain
  *
  * ── HOW THE LIQUID IS FOUND ─────────────────────────────────────────
@@ -26,8 +26,6 @@
  * is why nothing here has a hard edge.
  */
 
-import { MAX_BLOBS } from "./params";
-
 export const liquidVert = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -36,8 +34,14 @@ void main() {
 }
 `;
 
-export const marchFrag = /* glsl */ `
-#define N ${MAX_BLOBS}
+/**
+ * Built for the number of masses actually drawn, not MAX_BLOBS. On
+ * Windows (ANGLE on Direct3D) every loop over the masses is unrolled
+ * when the shader is compiled, so each unused slot costs compile time
+ * before the first frame: 16 slots took about 1.4x as long as 12.
+ */
+export const marchFrag = (slots: number) => /* glsl */ `
+#define N ${slots}
 #define STEPS 40
 
 uniform vec4 uBlob[N];   // centre, radius

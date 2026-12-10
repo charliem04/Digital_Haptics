@@ -134,7 +134,9 @@ export class LiquidEngine {
   private constructor(
     private readonly canvas: HTMLCanvasElement | OffscreenCanvas,
     private readonly gl: WebGL2RenderingContext,
-    private readonly march: Program,
+    private march: Program,
+    /** How many masses the march shader was compiled for. */
+    private slots: number,
     private readonly present: Program,
     private settings: LiquidSettings,
     renderer: string
@@ -206,7 +208,8 @@ export class LiquidEngine {
       throw new Error("No hardware GPU");
     }
     // One step per task, so no single task holds the page for all of them.
-    const marchProgram = startProgram(gl, marchFrag);
+    const slots = clamp(Math.round(settings.blobCount), 1, MAX_BLOBS);
+    const marchProgram = startProgram(gl, marchFrag(slots));
     await yieldToPage();
     const presentProgram = startProgram(gl, presentFrag);
     await yieldToPage();
@@ -216,6 +219,7 @@ export class LiquidEngine {
       canvas,
       gl,
       wrap(gl, marchProgram),
+      slots,
       wrap(gl, presentProgram),
       settings,
       renderer
@@ -280,6 +284,7 @@ export class LiquidEngine {
     this.look = { ...next.look };
     this.settings = { ...next.settings };
     this.cfg.count = next.settings.blobCount;
+    if (next.settings.blobCount > this.slots) this.rebuildMarch(next.settings.blobCount);
     this.cfg.coverage = next.look.coverage;
     this.cfg.flowSpeed = next.look.flowSpeed;
     this.cfg.gravity = next.look.gravity;
@@ -357,6 +362,24 @@ export class LiquidEngine {
 
   /* ── internals ──────────────────────────────────────────────────── */
 
+  /**
+   * The tuner asked for more masses than the shader was built for:
+   * compile it again for the new count. Blocks once; dev only.
+   */
+  private rebuildMarch(count: number): void {
+    const slots = clamp(Math.round(count), 1, MAX_BLOBS);
+    if (slots <= this.slots) return;
+    const gl = this.gl;
+    const program = startProgram(gl, marchFrag(slots));
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return;
+    }
+    gl.deleteProgram(this.march.program);
+    this.march = wrap(gl, program);
+    this.slots = slots;
+  }
+
   private placeCamera(): void {
     const t = this.clock;
     const yaw = 0.11 * this.look.cameraDrift * Math.sin(t * 0.043);
@@ -391,9 +414,9 @@ export class LiquidEngine {
     gl.viewport(0, 0, this.sceneW, this.sceneH);
     gl.useProgram(this.march.program);
     const m = this.march.loc;
-    gl.uniform4fv(m("uBlob"), this.sim.spheres);
-    gl.uniform4fv(m("uAxis"), this.sim.axes);
-    gl.uniform1i(m("uCount"), clamp(this.settings.blobCount, 1, MAX_BLOBS));
+    gl.uniform4fv(m("uBlob"), this.sim.spheres.subarray(0, this.slots * 4));
+    gl.uniform4fv(m("uAxis"), this.sim.axes.subarray(0, this.slots * 4));
+    gl.uniform1i(m("uCount"), clamp(this.settings.blobCount, 1, this.slots));
     gl.uniform3fv(m("uCamPos"), this.pos);
     gl.uniform3fv(m("uCamRight"), this.right);
     gl.uniform3fv(m("uCamUp"), this.up);
