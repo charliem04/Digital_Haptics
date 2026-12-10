@@ -5,8 +5,13 @@ import { cn } from "@/lib/cn";
 import { RAMP, type LiquidRecolor, type LiquidVeil } from "./params";
 import { previewPalette } from "@/lib/palettePreview";
 import { IS_DEV } from "@/lib/dev";
-import { posterBackground } from "./poster";
+import { posterBackground, posterLayers } from "./poster";
+import posterManifest from "./poster.json";
+import { posterCss } from "@/scripts/liquid-poster-buckets.mjs";
 import { LIQUID_STATE_EVENT, perfFlags } from "@/lib/perf";
+
+/** Which baked first frame this screen gets (scripts/liquid-poster-buckets.mjs). */
+const POSTER_CSS = posterCss(posterManifest.hash.slice(0, 8));
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -196,20 +201,16 @@ export function LiquidBackdrop({
       aria-hidden
       data-liquid={live ? "live" : "poster"}
       className={cn(
-        // Where the poster's mass sits: matched to the canvas's opening frame.
-        // lvh, so a phone's collapsing address bar never resizes the canvas.
-        "pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh] overflow-hidden [--lh:22%] [--lw:38%] [--lx:44%] [--ly:27%] lg:[--lh:36%] lg:[--lw:14%] lg:[--lx:81%] lg:[--ly:85%]"
+        // The --l* values place the gradient's mass, the fallback under the
+        // baked poster. lvh, so a phone's collapsing address bar never resizes the canvas.
+        "liquid-poster pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh] overflow-hidden [--lh:22%] [--lw:38%] [--lx:44%] [--ly:27%] lg:[--lh:36%] lg:[--lw:14%] lg:[--lx:81%] lg:[--ly:85%]"
       )}
       style={{
         backgroundColor: (recolor?.ramp ?? RAMP)[0].color,
-        backgroundImage: [
-          veil && `linear-gradient(rgb(var(--room) / ${veil}), rgb(var(--room) / ${veil}))`,
-          posterBackground(recolor?.ramp ?? RAMP),
-        ]
-          .filter(Boolean)
-          .join(", "),
+        ...posterLayers(veil, !recolor, posterBackground(recolor?.ramp ?? RAMP)),
       }}
     >
+      <style dangerouslySetInnerHTML={{ __html: POSTER_CSS }} />
       <canvas
         key={mainThread ? "main" : "worker"}
         ref={canvasRef}
