@@ -3,12 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  POSTER_BUCKETS,
-  POSTER_MAX_BYTES,
-  hashSources,
-  posterHash,
-} from "../liquid-poster-hash.mjs";
+import { POSTER_NAMES, POSTER_MAX_BYTES, hashSources, posterHash } from "../liquid-poster-hash.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MANIFEST = join(SITE, "components", "home", "liquid", "poster.json");
@@ -32,7 +27,7 @@ test("poster: baked from the current liquid", { skip: noManifest }, () => {
 });
 
 test("poster: every bucket is a small WebP", { skip: noManifest }, () => {
-  for (const bucket of POSTER_BUCKETS) {
+  for (const bucket of POSTER_NAMES) {
     const file = join(SITE, "public", "liquid", `poster-${bucket}.webp`);
     assert.ok(existsSync(file), `missing ${file}`);
     const bytes = readFileSync(file);

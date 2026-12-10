@@ -19,7 +19,7 @@ export const POSTER_SOURCES = [
   "components/home/liquid/rng.ts",
 ];
 
-export { POSTER_BUCKETS, POSTER_MAX_BYTES } from "./liquid-poster-buckets.mjs";
+export { POSTER_NAMES, POSTER_MAX_BYTES } from "./liquid-poster-buckets.mjs";
 
 /** sha256 of the texts, line endings ignored, files kept apart by a NUL. */
 export function hashSources(texts) {

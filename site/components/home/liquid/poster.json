@@ -1,20 +1,145 @@
 {
-  "hash": "44492d9279aba8098d58a72cd9f9d2a22729479162eb4ba551066e7aee5e5f43",
+  "hash": "08c035ae7ce83b55b9f42d1009c71a2e0888da9711e7c848f0dde36a67752684",
   "buckets": {
-    "portrait": {
-      "width": 222,
+    "phone-080": {
+      "width": 384,
       "height": 480,
-      "bytes": 2232
+      "bytes": 4464
     },
-    "square": {
-      "width": 480,
-      "height": 422,
-      "bytes": 4194
+    "phone-084": {
+      "width": 403,
+      "height": 480,
+      "bytes": 4598
     },
-    "wide": {
+    "phone-092": {
+      "width": 443,
+      "height": 480,
+      "bytes": 4756
+    },
+    "phone-101": {
       "width": 480,
-      "height": 270,
-      "bytes": 3542
+      "height": 473,
+      "bytes": 5000
+    },
+    "phone-112": {
+      "width": 480,
+      "height": 430,
+      "bytes": 4592
+    },
+    "phone-123": {
+      "width": 480,
+      "height": 391,
+      "bytes": 4296
+    },
+    "phone-135": {
+      "width": 480,
+      "height": 355,
+      "bytes": 4062
+    },
+    "phone-149": {
+      "width": 480,
+      "height": 323,
+      "bytes": 3716
+    },
+    "phone-164": {
+      "width": 480,
+      "height": 294,
+      "bytes": 3408
+    },
+    "phone-180": {
+      "width": 480,
+      "height": 267,
+      "bytes": 3066
+    },
+    "phone-198": {
+      "width": 480,
+      "height": 243,
+      "bytes": 2920
+    },
+    "phone-218": {
+      "width": 480,
+      "height": 221,
+      "bytes": 2594
+    },
+    "phone-239": {
+      "width": 480,
+      "height": 200,
+      "bytes": 2406
+    },
+    "phone-263": {
+      "width": 480,
+      "height": 182,
+      "bytes": 2238
+    },
+    "desktop-080": {
+      "width": 384,
+      "height": 480,
+      "bytes": 4408
+    },
+    "desktop-084": {
+      "width": 403,
+      "height": 480,
+      "bytes": 4646
+    },
+    "desktop-092": {
+      "width": 443,
+      "height": 480,
+      "bytes": 4970
+    },
+    "desktop-101": {
+      "width": 480,
+      "height": 473,
+      "bytes": 5090
+    },
+    "desktop-112": {
+      "width": 480,
+      "height": 430,
+      "bytes": 4934
+    },
+    "desktop-123": {
+      "width": 480,
+      "height": 391,
+      "bytes": 4638
+    },
+    "desktop-135": {
+      "width": 480,
+      "height": 355,
+      "bytes": 4304
+    },
+    "desktop-149": {
+      "width": 480,
+      "height": 323,
+      "bytes": 4064
+    },
+    "desktop-164": {
+      "width": 480,
+      "height": 293,
+      "bytes": 3766
+    },
+    "desktop-180": {
+      "width": 480,
+      "height": 267,
+      "bytes": 3498
+    },
+    "desktop-198": {
+      "width": 480,
+      "height": 243,
+      "bytes": 3346
+    },
+    "desktop-218": {
+      "width": 480,
+      "height": 221,
+      "bytes": 3102
+    },
+    "desktop-239": {
+      "width": 480,
+      "height": 200,
+      "bytes": 2920
+    },
+    "desktop-263": {
+      "width": 480,
+      "height": 182,
+      "bytes": 2786
     }
   }
 }

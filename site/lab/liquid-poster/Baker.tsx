@@ -3,25 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LiquidEngine } from "@/components/home/liquid/engine";
 import { pickSettings } from "@/components/home/liquid/params";
-import { POSTER_BUCKETS, POSTER_MAX_BYTES } from "@/scripts/liquid-poster-buckets.mjs";
+import {
+  POSTER_BUCKETS,
+  POSTER_MAX_BYTES,
+  posterBucketFor,
+} from "@/scripts/liquid-poster-buckets.mjs";
 
 /**
  * DEV ONLY: draws the liquid's first frame with the real engine, once per
- * screen shape, and saves each as the poster LiquidBackdrop shows before
- * the canvas fades in. The first frame is fixed (a set seed at time zero),
- * so for a given shape it is the frame every visitor sees first.
+ * bucket (scripts/liquid-poster-buckets.mjs), and saves each as the poster
+ * LiquidBackdrop shows before the canvas fades in. The first frame is
+ * fixed (a set seed at time zero, settled in a fixed room), so it is the
+ * frame every visitor sees first.
  */
 
 type Bucket = (typeof POSTER_BUCKETS)[number];
 
-/** Render size and device tier per shape; globals.css picks between them. */
-const SHAPES: Record<Bucket, { width: number; height: number; phone: boolean }> = {
-  portrait: { width: 390, height: 844, phone: true },
-  square: { width: 1024, height: 900, phone: false },
-  wide: { width: 1536, height: 864, phone: false },
-};
-
-/** Long side of the saved image; the browser scales it up to cover. */
+/** Long side of the saved image; the browser scales it up. */
 const LONG_SIDE = 480;
 const BLUR_PX = 1.5;
 const QUALITY_START = 0.72;
@@ -47,16 +45,20 @@ const toBase64 = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
-async function bakeShape(bucket: Bucket): Promise<Baked> {
-  const shape = SHAPES[bucket];
+/** The first frame at width × height, blurred, LONG_SIDE px on its long side. */
+async function renderFirstFrame(
+  width: number,
+  height: number,
+  phone: boolean
+): Promise<HTMLCanvasElement> {
   const source = document.createElement("canvas");
-  const engine = await LiquidEngine.create(source, pickSettings(shape.phone));
+  const engine = await LiquidEngine.create(source, pickSettings(phone));
   try {
-    engine.resize(shape.width, shape.height, 1);
-    const scale = LONG_SIDE / Math.max(shape.width, shape.height);
+    engine.resize(width, height, 1);
+    const scale = LONG_SIDE / Math.max(width, height);
     const out = document.createElement("canvas");
-    out.width = Math.round(shape.width * scale);
-    out.height = Math.round(shape.height * scale);
+    out.width = Math.round(width * scale);
+    out.height = Math.round(height * scale);
     const ctx = out.getContext("2d");
     if (!ctx) throw new Error("No 2D canvas");
     // Same task as the draw, so the WebGL buffer is still there to copy.
@@ -65,15 +67,75 @@ async function bakeShape(bucket: Bucket): Promise<Baked> {
     // Drawn a little oversize so the blur has no soft border.
     const bleed = BLUR_PX * 3;
     ctx.drawImage(source, -bleed, -bleed, out.width + bleed * 2, out.height + bleed * 2);
-    for (let q = QUALITY_START; q >= QUALITY_FLOOR - 1e-6; q -= QUALITY_STEP) {
-      const blob = await toBlob(out, q);
-      if (blob.size <= POSTER_MAX_BYTES) {
-        return { width: out.width, height: out.height, blob, url: URL.createObjectURL(blob) };
-      }
-    }
-    throw new Error(`${bucket} stays over ${POSTER_MAX_BYTES} bytes at the lowest quality`);
+    return out;
   } finally {
     engine.dispose();
+  }
+}
+
+async function bake(bucket: Bucket): Promise<Baked> {
+  const out = await renderFirstFrame(bucket.width, bucket.height, bucket.phone);
+  for (let q = QUALITY_START; q >= QUALITY_FLOOR - 1e-6; q -= QUALITY_STEP) {
+    const blob = await toBlob(out, q);
+    if (blob.size <= POSTER_MAX_BYTES) {
+      return { width: out.width, height: out.height, blob, url: URL.createObjectURL(blob) };
+    }
+  }
+  throw new Error(`${bucket.name} stays over ${POSTER_MAX_BYTES} bytes at the lowest quality`);
+}
+
+/** Draws `image` into a w × h grid the way the poster CSS fits it. */
+function place(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  fit: Bucket["fit"],
+  w: number,
+  h: number
+) {
+  if (fit === "stretch") return ctx.drawImage(image, 0, 0, w, h);
+  const s = h / image.naturalHeight;
+  const dw = image.naturalWidth * s;
+  ctx.drawImage(image, (w - dw) / 2, 0, dw, h);
+}
+
+/**
+ * DEV ONLY check: how far the saved poster a screen of this size gets is
+ * from its true first frame, as mean absolute difference (0–255) on a
+ * small grid. Two renders of the same frame score about 1.5.
+ */
+async function compareAt(width: number, height: number) {
+  const bucket = posterBucketFor(width, height);
+  const truth = await renderFirstFrame(width, height, bucket.phone);
+  const image = new Image();
+  image.src = `/liquid/poster-${bucket.name}.webp?${Date.now()}`;
+  await image.decode();
+  const gw = 96;
+  const gh = Math.max(1, Math.round((gw * height) / width));
+  const read = (draw: (ctx: CanvasRenderingContext2D) => void) => {
+    const c = document.createElement("canvas");
+    c.width = gw;
+    c.height = gh;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new Error("No 2D canvas");
+    draw(ctx);
+    return ctx.getImageData(0, 0, gw, gh).data;
+  };
+  const a = read((ctx) => ctx.drawImage(truth, 0, 0, gw, gh));
+  const b = read((ctx) => place(ctx, image, bucket.fit, gw, gh));
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+  }
+  return {
+    size: `${width}x${height}`,
+    bucket: bucket.name,
+    diff: Math.round((sum / ((a.length / 4) * 3)) * 10) / 10,
+  };
+}
+
+declare global {
+  interface Window {
+    __comparePoster?: typeof compareAt;
   }
 }
 
@@ -85,21 +147,21 @@ const report = (ok: boolean, error?: string) => {
 };
 
 export function PosterBaker() {
-  const [baked, setBaked] = useState<Partial<Record<Bucket, Baked>>>({});
+  const [baked, setBaked] = useState<Record<string, Baked>>({});
   const [status, setStatus] = useState("Not baked yet.");
   const busy = useRef(false);
 
-  const bake = useCallback(async () => {
+  const run = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
     setStatus("Baking…");
     try {
-      const next: Partial<Record<Bucket, Baked>> = {};
+      const next: Record<string, Baked> = {};
       const buckets: Record<string, { width: number; height: number; webp: string }> = {};
-      for (const bucket of POSTER_BUCKETS as Bucket[]) {
-        const image = await bakeShape(bucket);
-        next[bucket] = image;
-        buckets[bucket] = {
+      for (const bucket of POSTER_BUCKETS) {
+        const image = await bake(bucket);
+        next[bucket.name] = image;
+        buckets[bucket.name] = {
           width: image.width,
           height: image.height,
           webp: await toBase64(image.blob),
@@ -125,8 +187,9 @@ export function PosterBaker() {
   }, []);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("auto")) void bake();
-  }, [bake]);
+    window.__comparePoster = compareAt;
+    if (new URLSearchParams(window.location.search).has("auto")) void run();
+  }, [run]);
 
   return (
     <main style={{ padding: 24, fontFamily: "system-ui", color: "#222", background: "#eee" }}>
@@ -135,22 +198,22 @@ export function PosterBaker() {
         Bakes the liquid&apos;s first frame for each screen shape into <code>public/liquid/</code>.
         Bake again after changing the liquid; <code>npm test</code> fails until you do.
       </p>
-      <button type="button" onClick={() => void bake()} disabled={busy.current}>
+      <button type="button" onClick={() => void run()}>
         Bake
       </button>{" "}
       <span role="status">{status}</span>
-      <div style={{ display: "flex", gap: 16, marginTop: 16, alignItems: "flex-start" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 16 }}>
         {POSTER_BUCKETS.map((bucket) => {
-          const image = baked[bucket as Bucket];
+          const image = baked[bucket.name];
           return (
-            <figure key={bucket} style={{ margin: 0 }}>
+            <figure key={bucket.name} style={{ margin: 0 }}>
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={image.url} width={image.width} height={image.height} alt="" />
+                <img src={image.url} width={image.width / 2} height={image.height / 2} alt="" />
               ) : null}
-              <figcaption>
-                {bucket}
-                {image ? ` · ${image.width}×${image.height} · ${image.blob.size} bytes` : ""}
+              <figcaption style={{ fontSize: 12 }}>
+                {bucket.name}
+                {image ? ` · ${image.blob.size} B` : ""}
               </figcaption>
             </figure>
           );

@@ -3,7 +3,7 @@
  * written. Every bucket must be there, no others, and each must be a
  * WebP within the size budget.
  */
-import { POSTER_BUCKETS, POSTER_MAX_BYTES } from "../../scripts/liquid-poster-buckets.mjs";
+import { POSTER_NAMES, POSTER_MAX_BYTES } from "../../scripts/liquid-poster-buckets.mjs";
 
 const isWebp = (bytes) =>
   bytes.length >= 12 &&
@@ -20,10 +20,10 @@ export function validatePosterUpload(body) {
   const buckets = body && typeof body === "object" ? body.buckets : undefined;
   if (!buckets || typeof buckets !== "object") throw new Error("Expected { buckets }");
   for (const name of Object.keys(buckets)) {
-    if (!POSTER_BUCKETS.includes(name)) throw new Error(`Unknown bucket: ${name}`);
+    if (!POSTER_NAMES.includes(name)) throw new Error(`Unknown bucket: ${name}`);
   }
   const out = new Map();
-  for (const name of POSTER_BUCKETS) {
+  for (const name of POSTER_NAMES) {
     const entry = buckets[name];
     if (!entry || typeof entry !== "object") throw new Error(`Missing bucket: ${name}`);
     const { width, height, webp } = entry;

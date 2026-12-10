@@ -1,6 +1,9 @@
 import { clamp, createRng } from "./rng";
 import { MAX_BLOBS } from "./params";
 
+/** The box the masses settle in before the first frame (reset). */
+const SETTLE_ASPECT = 1.6;
+
 /**
  * ════════════════════════════════════════════════════════════════════
  *  BLOBS — a sealed room of heavy liquid, in very low gravity.
@@ -57,7 +60,11 @@ export class BlobSim {
 
   reset(seed: number, cfg: BlobConfig): void {
     const rng = createRng(Math.round(seed) * 104729 + 7);
-    const halfX = this.halfWidth(cfg);
+    // The masses settle in one fixed box and are then widened to the
+    // screen, so every screen shape opens on the same arrangement. The
+    // poster (a baked picture of this first frame) can then match it.
+    const settle = { ...cfg, aspect: SETTLE_ASPECT };
+    const halfX = this.halfWidth(settle);
     this.time = 0;
     this.carry = 0;
     this.count = clamp(Math.round(cfg.count), 1, MAX_BLOBS);
@@ -91,7 +98,12 @@ export class BlobSim {
       this.axes[i * 4 + 3] = 0;
     }
     // Let it find a natural arrangement before anyone sees it.
-    for (let i = 0; i < 45 / TICK; i++) this.tick(TICK, cfg);
+    for (let i = 0; i < 45 / TICK; i++) this.tick(TICK, settle);
+    const widen = this.halfWidth(cfg) / halfX;
+    for (let i = 0; i < MAX_BLOBS; i++) {
+      this.spheres[i * 4] *= widen;
+      this.vel[i * 3] *= widen;
+    }
   }
 
   update(dt: number, cfg: BlobConfig): void {

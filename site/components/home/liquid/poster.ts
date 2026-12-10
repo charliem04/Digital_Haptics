@@ -29,3 +29,37 @@ export function posterBackground(ramp: readonly Stop[]): string {
     `${teal} 0%, ${deepTeal} 55%, transparent 100%)`
   );
 }
+
+/** posterBackground() is this many CSS layers. */
+const GRADIENT_LAYERS = 2;
+
+/**
+ * The poster's background layers, top to bottom: the inner pages' veil,
+ * the baked first frame (globals.css .liquid-poster picks one per screen
+ * shape) and the gradient, which still shows if the image fails to load.
+ * `baked` is false for the dev palette preview, whose colours the baked
+ * frame would contradict.
+ */
+export function posterLayers(veil: number | undefined, baked: boolean, gradient: string) {
+  const layers: { image: string; size: string; position: string }[] = [];
+  if (veil) {
+    const tint = `rgb(var(--room) / ${veil})`;
+    layers.push({ image: `linear-gradient(${tint}, ${tint})`, size: "auto", position: "0 0" });
+  }
+  if (baked)
+    layers.push({
+      image: "var(--liquid-poster)",
+      size: "var(--liquid-poster-size)",
+      position: "center",
+    });
+  layers.push({
+    image: gradient,
+    size: Array(GRADIENT_LAYERS).fill("auto").join(", "),
+    position: Array(GRADIENT_LAYERS).fill("0 0").join(", "),
+  });
+  return {
+    backgroundImage: layers.map((layer) => layer.image).join(", "),
+    backgroundSize: layers.map((layer) => layer.size).join(", "),
+    backgroundPosition: layers.map((layer) => layer.position).join(", "),
+  };
+}

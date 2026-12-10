@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { validatePosterUpload } from "@/lab/liquid-poster/validate.mjs";
 import { posterHash } from "@/scripts/liquid-poster-hash.mjs";
@@ -51,6 +51,11 @@ export async function POST(request: Request) {
   for (const [name, { width, height, bytes }] of Array.from(posters)) {
     await writeFile(path.join(OUT, `poster-${name}.webp`), bytes);
     buckets[name] = { width, height, bytes: bytes.length };
+  }
+  // Pictures of buckets that no longer exist would ship for nothing.
+  const kept = new Set(Array.from(posters.keys()).map((name) => `poster-${name}.webp`));
+  for (const file of await readdir(OUT)) {
+    if (/^poster-.+\.webp$/.test(file) && !kept.has(file)) await rm(path.join(OUT, file));
   }
   const hash = posterHash(ROOT);
   await writeFile(MANIFEST, `${JSON.stringify({ hash, buckets }, null, 2)}\n`, "utf8");
