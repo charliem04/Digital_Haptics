@@ -238,7 +238,7 @@ Frame times come from one Intel Iris Xe laptop in `next dev`, and varied between
 
 ### 10.2 Load sequence
 
-1. **First paint:** HTML, headline and a CSS gradient poster built from the ramp. No image, no JavaScript dependency, and no effect on layout.
+1. **First paint:** HTML, headline and a baked image of the liquid's opening frame over the CSS gradient poster built from the ramp. The gradient alone made the fade-in jump: it could not show the rims or where the masses sit. One image per 10% band of screen shape and per tier (phone up to 640px, desktop above), each ≤ 12 KB, one fetched per visit. Made by `/lab/liquid/poster/` (the tuner re-bakes on save), picked by media queries in `LiquidBackdrop`, and checked by `npm test`, which fails if the liquid changed since the bake. The masses settle in a fixed 1.6:1 room and are then widened to the screen, so one image per band matches every shape in it. No JavaScript dependency, and no effect on layout. If an image is missing, the gradient shows.
 2. **After `load`, then `requestIdleCallback`** (2s timeout): check the gates in §10.3.
 3. Dynamically import the renderer. It must not be in any page's initial JavaScript.
 4. Render the first frame, then cross-fade the canvas in over 600ms.
@@ -246,7 +246,7 @@ Frame times come from one Intel Iris Xe laptop in `next dev`, and varied between
 
 The canvas has fixed, reserved dimensions, so it cannot cause layout shift. The headline never waits for WebGL.
 
-**Poster image, if the gradient is not close enough:** a 640×400 WebP measures 4.8 KB. A large image can become the LCP element, so if one is used, draw it into a canvas after first paint and confirm LCP is still the headline in R4.
+**Poster image and LCP:** the image is a CSS background, measured on the production build (December 2026): LCP stayed the headline on Home and a work card on Services, and the image arrived before first paint.
 
 ### 10.3 Fallbacks
 
