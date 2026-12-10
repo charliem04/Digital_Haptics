@@ -61,6 +61,8 @@ const GROUPS: { title: string; keys: [LookKey, string][] }[] = [
 ];
 
 const MEMORY_KEY = "liquid-tuner";
+const BAKING = "Saved. Baking posters…";
+const BAKE_BY_HAND = "Saved. Bake the posters at /lab/liquid/poster/";
 
 type Memory = {
   device: Device;
@@ -91,6 +93,10 @@ export function Tuner({ saved }: { saved: Tuning }) {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+  // After a save, the poster page bakes the liquid's first frame in a
+  // hidden frame (lab/liquid-poster/Baker.tsx).
+  const [baking, setBaking] = useState(false);
+  const bakeRef = useRef<HTMLIFrameElement>(null);
   const [fps, setFps] = useState<number>();
   const [stageError, setStageError] = useState("");
   const [scale, setScale] = useState(1);
@@ -116,7 +122,12 @@ export function Tuner({ saved }: { saved: Tuning }) {
 
   // A save rewrites a file the dev server watches, which can reload this
   // page. Keep the view and any draft so that costs nothing.
+  // Once only: in development React runs effects twice, and by the second
+  // run the memory below has been overwritten with the blank first state.
+  const restored = useRef(false);
   useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
     try {
       const raw = sessionStorage.getItem(MEMORY_KEY);
       if (!raw) return;
@@ -126,7 +137,9 @@ export function Tuner({ saved }: { saved: Tuning }) {
       setDevice(memory.device === "phone" ? "phone" : "desktop");
       setPaused(memory.paused === true);
       setShowPage(memory.showPage !== false);
-      setStatus(typeof memory.status === "string" ? memory.status : "");
+      const last = typeof memory.status === "string" ? memory.status : "";
+      // A reload mid-bake loses the frame and its answer.
+      setStatus(last === BAKING ? BAKE_BY_HAND : last);
       setDirty(isDirty());
     } catch {
       sessionStorage.removeItem(MEMORY_KEY);
@@ -139,6 +152,22 @@ export function Tuner({ saved }: { saved: Tuning }) {
   }, [device, dirty, paused, showPage, status, tuning]);
 
   useEffect(send, [send, device, paused, showPage]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<{ type?: string; ok?: boolean; error?: string }>) => {
+      if (event.origin !== window.location.origin) return;
+      if (!bakeRef.current || event.source !== bakeRef.current.contentWindow) return;
+      if (event.data?.type !== "liquid-poster") return;
+      setStatus(
+        event.data.ok
+          ? "Saved, posters baked."
+          : `Saved, posters failed: ${event.data.error ?? "unknown error"}`
+      );
+      setBaking(false);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<StageReport>) => {
@@ -235,7 +264,8 @@ export function Tuner({ saved }: { saved: Tuning }) {
       assign(tuning, body.tuning);
       paneRef.current?.refresh();
       setDirty(false);
-      setStatus("Saved. Deploy to publish it.");
+      setStatus(BAKING);
+      setBaking(true);
     } catch (error) {
       setStatus(`Not saved: ${error instanceof Error ? error.message : "unknown error"}`);
     } finally {
@@ -267,6 +297,9 @@ export function Tuner({ saved }: { saved: Tuning }) {
           </p>
         )}
       </main>
+      {baking ? (
+        <iframe ref={bakeRef} src="/lab/liquid/poster/?auto" title="Poster bake" hidden />
+      ) : null}
 
       <aside className={css.side}>
         <h1 className={css.title}>Liquid tuner</h1>
