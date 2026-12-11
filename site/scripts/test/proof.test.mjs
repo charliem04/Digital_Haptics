@@ -70,6 +70,26 @@ test("merge keeps old scores on failure", () => {
   assert.deepEqual(merge(before, "a", null), before);
 });
 
+test("merge moves the first replaced reading to previous", () => {
+  const old = { ...scores, performance: 80, measured: "2026-11-01" };
+  const after = merge({ a: { pagespeed: old } }, "a", scores);
+  assert.deepEqual(after.a.pagespeed, scores);
+  assert.deepEqual(after.a.previous, old);
+});
+
+test("merge keeps the lowest score per category in previous", () => {
+  const floorBefore = { ...scores, measured: "2026-10-01", performance: 84, accessibility: 99 };
+  const old = { ...scores, measured: "2026-11-01", performance: 91, accessibility: 92 };
+  const after = merge({ a: { pagespeed: old, previous: floorBefore } }, "a", scores);
+  assert.deepEqual(after.a.pagespeed, scores);
+  assert.deepEqual(after.a.previous, {
+    ...scores,
+    measured: "2026-10-01",
+    performance: 84,
+    accessibility: 92,
+  });
+});
+
 test("merge adds a new slug", () => {
   assert.deepEqual(merge({}, "b", scores), { b: { pagespeed: scores } });
 });

@@ -170,8 +170,9 @@ export type ProofEntry = {
   shareNumbers?: boolean;
   pagespeed?: PageSpeedScores;
   /**
-   * The reading before `pagespeed`, entered by hand after a client's site
-   * is reworked. A ring shows it as a small badge only where the score rose.
+   * The floor: the lowest score each category has had in any earlier
+   * reading, kept by `npm run proof`. A ring shows it as a small badge
+   * only where the current score is higher.
    */
   previous?: PageSpeedScores;
   leads?: { count: number; since: string; asOf: string };

@@ -29,8 +29,30 @@ export function scoresFrom(response, today) {
   return out;
 }
 
-/** Replace one entry's `pagespeed` only; `null` leaves the file as it was. */
+/**
+ * The lower of two readings in each category: the floor a site has been
+ * measured at. `measured` is the earlier of the two dates.
+ */
+export function floor(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const out = { ...a, measured: a.measured < b.measured ? a.measured : b.measured };
+  for (const key of Object.keys(CATEGORIES)) out[key] = Math.min(a[key], b[key]);
+  return out;
+}
+
+/**
+ * Replace one entry's `pagespeed`; `null` leaves the file as it was.
+ * The reading it replaces is folded into `previous`, which keeps the
+ * lowest score each category has ever had, so a card's badge always
+ * shows how far the site has come from its floor.
+ */
 export function merge(file, slug, scores) {
   if (!scores) return file;
-  return { ...file, [slug]: { ...file[slug], pagespeed: scores } };
+  const entry = file[slug] ?? {};
+  const previous = floor(entry.previous, entry.pagespeed);
+  return {
+    ...file,
+    [slug]: { ...entry, ...(previous ? { previous } : {}), pagespeed: scores },
+  };
 }

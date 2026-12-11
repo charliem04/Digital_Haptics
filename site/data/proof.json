@@ -1,6 +1,14 @@
 {
   "coastal-construction-services": {
     "pagespeed": {
+      "measured": "2026-12-11",
+      "strategy": "mobile",
+      "performance": 100,
+      "accessibility": 97,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    "previous": {
       "measured": "2026-12-04",
       "strategy": "mobile",
       "performance": 95,
@@ -11,6 +19,14 @@
   },
   "da-plumbing": {
     "pagespeed": {
+      "measured": "2026-12-11",
+      "strategy": "mobile",
+      "performance": 94,
+      "accessibility": 97,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    "previous": {
       "measured": "2026-12-04",
       "strategy": "mobile",
       "performance": 95,
@@ -21,11 +37,11 @@
   },
   "matt-guidry-video": {
     "pagespeed": {
-      "measured": "2026-12-06",
+      "measured": "2026-12-11",
       "strategy": "mobile",
-      "performance": 91,
-      "accessibility": 96,
-      "bestPractices": 92,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
       "seo": 100
     },
     "previous": {
