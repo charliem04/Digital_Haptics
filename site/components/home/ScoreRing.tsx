@@ -15,8 +15,17 @@ import { BAND_COLOR, countAt, scoreBand } from "@/lib/score";
  * the score shows as it is.
  *
  * A `previous` reading lower than `value` sits as a small ring on the
- * lower right, overlapping the main one: the score before the site was
- * reworked. It pops in once the count has finished.
+ * lower right, overlapping the main one: the lowest score the site has
+ * been measured at. It pops in once the count has finished.
+ *
+ * Inside a card (`.proof-card`) the ring also waits for the whole card
+ * to be in its row: on phones and mid-size screens the row is a swipe
+ * carousel with the next card peeking in, and a peeking card's rings
+ * wait at 0 until it's swiped or clicked over to. Rings that share an
+ * `id` (a card and its looping copies in ProofCards) play once between
+ * them: when one starts, the others run the same count in step, so the
+ * carousel's jump from a card to its copy lands mid-count, never on a
+ * replay or a snap to the end.
  *
  * No React render per frame (perf Phase 3, docs/perf/PHASE3.md): the
  * browser runs the fill and the colour steps as Web Animations, set up
@@ -68,12 +77,24 @@ function bandKeyframes(target: number): Keyframe[] {
 
 const clampScore = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
+/**
+ * When each ring id started its count, and how to start the other copies
+ * with that id at the same moment.
+ */
+const started = new Map<string, number>();
+const followers = new Map<string, Set<(start: number) => void>>();
+/** The whole run, badge pop included. */
+const RUN_MS = DURATION - 200 + 420;
+
 export function ScoreRing({
   label,
   value,
   previous,
+  id,
 }: {
   label: string;
+  /** Shared by copies of the same ring; they play once between them. */
+  id?: string;
   value: number;
   /** The earlier reading; shown only when the score has gone up. */
   previous?: number;
@@ -106,69 +127,126 @@ export function ScoreRing({
 
     let frame = 0;
     let animations: Animation[] = [];
-    // Drop to 0 only once the ring is known to be off screen, so a ring
-    // already in view never flashes its score, then 0, then counts.
+    let seen = false; // the ring is on screen
+    let whole = true; // its card is all the way into its row
+    const done = () => {
+      io.disconnect();
+      cardIo?.disconnect();
+    };
+    // Count up as from `start` (a performance.now() time): now for the
+    // ring that starts it, earlier for a copy joining part way through.
+    const run = (start: number) => {
+      done();
+      if (id) followers.get(id)?.delete(follow);
+      // The resting state is the final reading; the animations play
+      // over it from 0 and leave it showing when they end.
+      show(v);
+      num.textContent = "0";
+      const timing = { duration: DURATION };
+      animations = [
+        arc.animate(
+          [{ strokeDashoffset: String(offsetFor(0)) }, { strokeDashoffset: String(offsetFor(v)) }],
+          { ...timing, easing: EASE_OUT_CUBIC }
+        ),
+        arc.animate(bandKeyframes(v), { ...timing, easing: "linear" }),
+      ];
+      if (badge)
+        animations.push(
+          badge.animate(
+            [
+              { opacity: 0, transform: "scale(0.4)" },
+              { opacity: 1, transform: "scale(1.12)", offset: 0.7 },
+              { opacity: 1, transform: "scale(1)" },
+            ],
+            {
+              duration: 420,
+              delay: DURATION - 200,
+              easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+              fill: "backwards",
+            }
+          )
+        );
+      const elapsed = performance.now() - start;
+      animations.forEach((a) => (a.currentTime = elapsed));
+      let shown = -1;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        const n = countAt(v, t);
+        if (n !== shown) {
+          shown = n;
+          num.textContent = String(n);
+        }
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      tick(performance.now());
+    };
+
+    // Another copy of this ring started: run in step with it, so when the
+    // carousel jumps from one copy to the other the count carries on.
+    const follow = (start: number) => run(start);
+
+    const play = () => {
+      if (!seen || !whole || (id && started.has(id))) return;
+      const start = performance.now();
+      if (id) {
+        started.set(id, start);
+        followers.get(id)?.forEach((f) => f !== follow && f(start));
+      }
+      run(start);
+    };
+
+    // Drop to 0 only once the ring is known to be off screen or its card
+    // to be peeking, so a ring already in view never flashes its score,
+    // then 0, then counts.
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) {
-          show(0);
-          return;
-        }
-        io.disconnect();
-        // The resting state is the final reading; the animations play
-        // over it from 0 and leave it showing when they end.
-        show(v);
-        num.textContent = "0";
-        const timing = { duration: DURATION };
-        animations = [
-          arc.animate(
-            [
-              { strokeDashoffset: String(offsetFor(0)) },
-              { strokeDashoffset: String(offsetFor(v)) },
-            ],
-            { ...timing, easing: EASE_OUT_CUBIC }
-          ),
-          arc.animate(bandKeyframes(v), { ...timing, easing: "linear" }),
-        ];
-        if (badge)
-          animations.push(
-            badge.animate(
-              [
-                { opacity: 0, transform: "scale(0.4)" },
-                { opacity: 1, transform: "scale(1.12)", offset: 0.7 },
-                { opacity: 1, transform: "scale(1)" },
-              ],
-              {
-                duration: 420,
-                delay: DURATION - 200,
-                easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
-                fill: "backwards",
-              }
-            )
-          );
-        const start = performance.now();
-        let shown = 0;
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - start) / DURATION);
-          const n = countAt(v, t);
-          if (n !== shown) {
-            shown = n;
-            num.textContent = String(n);
-          }
-          if (t < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
+        seen = !!entry?.isIntersecting;
+        if (!seen) show(0);
+        play();
       },
       { threshold: 0.4 }
     );
     io.observe(el);
+    const card = el.closest<HTMLElement>(".proof-card");
+    const row = card?.closest<HTMLElement>(".proof-row");
+    const cardIo =
+      card && row
+        ? new IntersectionObserver(
+            ([entry]) => {
+              whole = (entry?.intersectionRatio ?? 0) >= 0.9;
+              if (!whole) show(0);
+              play();
+            },
+            { root: row, threshold: [0, 0.9] }
+          )
+        : null;
+    if (card) {
+      whole = false;
+      cardIo?.observe(card);
+    }
+    if (id) {
+      const at = started.get(id);
+      if (at != null) {
+        // A copy mounting after its twin started: join in, or rest at
+        // the final reading if the run is already over.
+        if (performance.now() - at >= RUN_MS) {
+          done();
+          return;
+        }
+        run(at);
+      } else {
+        if (!followers.has(id)) followers.set(id, new Set());
+        followers.get(id)!.add(follow);
+      }
+    }
     return () => {
-      io.disconnect();
+      done();
+      if (id) followers.get(id)?.delete(follow);
       cancelAnimationFrame(frame);
       animations.forEach((a) => a.cancel());
       show(v);
     };
-  }, [v]);
+  }, [v, id]);
 
   return (
     <div

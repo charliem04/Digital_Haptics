@@ -25,8 +25,10 @@ const INERT = { inert: "" } as unknown as { inert: boolean };
  * them (subgrid), so the score rings sit at the same height in every
  * card however long the client's name is.
  *
- * Score rings still count up when their card comes into view: ScoreRing
- * watches its own visibility, and a card swiped in counts as coming in.
+ * Score rings count up only once their whole card is in the row, so the
+ * peeking card waits at 0 until it's swiped or clicked over to. A card
+ * and its copies share ring ids, so going round the loop never replays
+ * one (ScoreRing).
  *
  * Styles: app/motion.css, "Proof cards".
  */
