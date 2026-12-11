@@ -46,10 +46,25 @@ function Card({ card, figures }: { card: ProofCard; figures: boolean }) {
         )}
       </div>
       <div className="grid grid-cols-2 gap-x-2 gap-y-5 min-[420px]:grid-cols-4">
-        <ScoreRing label="Speed" value={ps.performance} previous={prev?.performance} />
-        <ScoreRing label="Accessibility" value={ps.accessibility} previous={prev?.accessibility} />
-        <ScoreRing label="Best practices" value={ps.bestPractices} previous={prev?.bestPractices} />
-        <ScoreRing label="SEO" value={ps.seo} previous={prev?.seo} />
+        <ScoreRing
+          id={`${card.slug}:speed`}
+          label="Speed"
+          value={ps.performance}
+          previous={prev?.performance}
+        />
+        <ScoreRing
+          id={`${card.slug}:a11y`}
+          label="Accessibility"
+          value={ps.accessibility}
+          previous={prev?.accessibility}
+        />
+        <ScoreRing
+          id={`${card.slug}:best`}
+          label="Best practices"
+          value={ps.bestPractices}
+          previous={prev?.bestPractices}
+        />
+        <ScoreRing id={`${card.slug}:seo`} label="SEO" value={ps.seo} previous={prev?.seo} />
       </div>
       {figures && (
         <div>
